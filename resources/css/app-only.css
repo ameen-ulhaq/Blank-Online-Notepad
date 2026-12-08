@@ -5,7 +5,9 @@
     outline-offset: 1px;
 }
 
-#title {
+/* Writing areas show focus with the caret, as in the prototype. */
+#title,
+.ProseMirror {
     outline: 0;
 }
 
@@ -39,17 +41,4 @@
 
 .item:focus-within .x {
     display: grid;
-}
-
-/* Stands in for the editor until it exists. */
-.ed-placeholder {
-    margin: 0;
-    padding: 3px 2px;
-    line-height: 1.65;
-    color: var(--mute-text);
-}
-
-[data-view=nb] .ed-placeholder {
-    padding: 0 2px;
-    line-height: var(--lh);
 }

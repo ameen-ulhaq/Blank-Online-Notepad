@@ -2,7 +2,15 @@
 
 A minimal notepad that runs in the browser. Laravel only serves the page; notes are never stored on a server, and there is no database.
 
-**Status:** the interface is in place (themes, plain and notebook views, notes sidebar). The editor, saving and offline support are not built yet: notes are held in memory and are lost on reload.
+**Status:** the interface and the editor work. Drawing, saving and offline support are not built yet: notes are held in memory and are lost on reload.
+
+## Writing
+
+- Type `/` for blocks: headings, bulleted, numbered and to-do lists, quote, code, divider.
+- Markdown shortcuts: `#`, `##`, `###`, `-`, `1.`, `[]`, `>`, three backticks, `---`.
+- Select text for bold, italic, strikethrough and inline code. Ctrl/Cmd+B and I work too.
+- Drag the `⋮⋮` handle to reorder blocks, or press Alt+↑ / Alt+↓.
+- Pasted Markdown becomes blocks, and the copy button exports the note as Markdown.
 
 ## Run
 

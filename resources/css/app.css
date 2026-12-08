@@ -9,5 +9,7 @@
 @import './sidebar.css';
 @import './toast.css';
 @import './welcome.css';
+@import './editor.css';
+@import './popups.css';
 @import './notebook.css';
 @import './app-only.css';

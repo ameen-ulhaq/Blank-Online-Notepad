@@ -1,6 +1,8 @@
 import { copyText } from './clipboard.js';
+import { createEditor } from './editor/index.js';
+import { toMarkdown } from './editor/markdown.js';
 import { createNote } from './store/note-store.js';
-import { countWords, docText, formatDate, greeting, toMarkdown } from './text.js';
+import { countWords, docText, formatDate, greeting } from './text.js';
 
 const root = document.documentElement;
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
@@ -23,6 +25,8 @@ export function notepad(store) {
     // Looked up once. Alpine resolves $refs from the element that made the call,
     // and a note's delete button is gone by the time its undo runs.
     let els;
+    // Kept out of Alpine's data: its proxies would break ProseMirror.
+    let editor;
 
     return {
         /** @type {import('./store/note-store.js').Note[]} */
@@ -40,8 +44,18 @@ export function notepad(store) {
         formatDate,
 
         async init() {
-            const { title, search, toggle } = this.$refs;
+            const { title, search, toggle, blocks } = this.$refs;
             els = { title, search, toggle, scroller: this.$root.querySelector('main') };
+            editor = createEditor({
+                element: blocks,
+                menu: document.getElementById('menu'),
+                toolbar: document.getElementById('tb'),
+                onChange: (doc) => {
+                    this.active.doc = doc;
+                    this.markDirty();
+                },
+                onExitTop: () => this.focusTitleEnd(),
+            });
             // Browsers without plaintext-only would leave the title read-only.
             if (title.contentEditable !== 'plaintext-only') title.contentEditable = 'true';
 
@@ -53,7 +67,7 @@ export function notepad(store) {
             if (!this.routeHash()) {
                 this.open([...this.notes].sort((a, b) => b.updated - a.updated)[0].id);
             }
-            if (!this.active.title) els.title.focus({ preventScroll: true });
+            this.focusNote();
         },
 
         get active() {
@@ -82,6 +96,7 @@ export function notepad(store) {
             this.flush();
             this.activeId = id;
             els.title.textContent = this.active.title;
+            editor.load(this.active.doc);
             els.scroller.scrollTop = 0;
             this.setHash();
         },
@@ -89,6 +104,27 @@ export function notepad(store) {
         choose(id) {
             this.open(id);
             this.setSide(false);
+            this.focusNote();
+        },
+
+        /** The title while it is empty, otherwise the end of the note. */
+        focusNote() {
+            if (this.active.title) editor.focusEnd();
+            else els.title.focus({ preventScroll: true });
+        },
+
+        focusBody() {
+            editor.focusStart();
+        },
+
+        focusTitleEnd() {
+            els.title.focus();
+            getSelection().selectAllChildren(els.title);
+            getSelection().collapseToEnd();
+        },
+
+        continueBelow() {
+            editor.continueBelow();
         },
 
         newNote() {
@@ -107,6 +143,10 @@ export function notepad(store) {
             if (!field.textContent) field.innerHTML = '';
 
             this.active.title = field.textContent;
+            this.markDirty();
+        },
+
+        markDirty() {
             this.active.updated = Date.now();
             this.busy = true;
             clearTimeout(saveTimer);
@@ -228,6 +268,7 @@ export function notepad(store) {
             if (this.notebook) root.dataset.view = 'nb';
             else delete root.dataset.view;
             remember('notepad.view', this.notebook ? 'nb' : 'plain');
+            this.focusNote();
         },
 
         dismissWelcome() {

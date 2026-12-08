@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { countWords, docText, formatDate, greeting, toMarkdown } from '../../resources/js/text.js';
+import { countWords, docText, formatDate, greeting } from '../../resources/js/text.js';
 
 const doc = {
     type: 'doc',
@@ -15,9 +15,10 @@ test('joins marked text within a block and separates blocks', () => {
     assert.equal(countWords(docText(doc)), 3);
 });
 
-test('writes the title as a Markdown heading', () => {
-    assert.equal(toMarkdown({ title: 'List', doc }), '# List\n\nHello there\n\nagain\n');
-    assert.equal(toMarkdown({ title: '', doc: { type: 'doc', content: [{ type: 'paragraph' }] } }), '\n');
+test('treats a line break as a word boundary', () => {
+    const content = [{ type: 'text', text: 'one' }, { type: 'hardBreak' }, { type: 'text', text: 'two' }];
+
+    assert.equal(countWords(docText({ type: 'paragraph', content })), 2);
 });
 
 test("shows a time for today and a date for older notes", () => {
