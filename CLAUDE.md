@@ -7,7 +7,8 @@ A clean, minimal, offline-first notepad that runs entirely in the browser. Larav
 
 ## Stack (do not add React, Vue or Livewire)
 - Laravel (latest installed version), Blade, Vite, Alpine.js
-- Editor: Tiptap (headless, vanilla JS). **Only MIT-licensed packages.** Before installing any package, check its licence. If an extension is paid/Pro or non-MIT, build the feature yourself and tell me.
+- Editor: Tiptap (headless, vanilla JS). If an extension is paid/Pro, build the feature yourself and tell me.
+- **Licences (all packages):** MIT, Apache-2.0, BSD and ISC are acceptable. Anything GPL/AGPL/LGPL, source-available or commercial needs my approval first. Check the licence before installing.
 - Storage: IndexedDB through Dexie, behind a `NoteStore` interface
 - Plain JS (ES modules) with JSDoc types. Pint for PHP. No TypeScript unless I ask.
 
