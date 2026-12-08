@@ -7,6 +7,7 @@ const WELCOME = `A quiet place to write. Press **/** for blocks, or type markdow
 - [ ] Select text to **bold**, *italicise* or mark it as \`code\`
 - [ ] Drag the ⋮⋮ handle to reorder blocks
 - [ ] Hit the share icon to copy a link to this note
+- [ ] Type /draw to sketch right on the page
 > Notes are held in this tab for now. Reloading the page clears them.
 
 \`\`\`

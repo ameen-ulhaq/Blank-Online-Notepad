@@ -15,19 +15,22 @@ export function turnInto(editor, key) {
         todo: () => chain.toggleTaskList(),
         quote: () => chain.toggleBlockquote(),
         code: () => chain.setCodeBlock(),
-        hr: () => chain.command(({ tr, state }) => insertDividerBefore(tr, state.schema)),
+        hr: () => chain.command(insertAbove('horizontalRule')),
+        draw: () => chain.command(insertAbove('drawing')),
     }[key];
 
     apply?.();
     chain.run();
 }
 
-/** Puts a divider above the empty paragraph that holds the caret, which stays put. */
-function insertDividerBefore(tr, schema) {
-    tr.insert(tr.selection.$from.before(), schema.nodes.horizontalRule.create());
+/** Puts a block with no text above the empty paragraph that holds the caret. */
+const insertAbove =
+    (type) =>
+    ({ tr, state }) => {
+        tr.insert(tr.selection.$from.before(), state.schema.nodes[type].create());
 
-    return true;
-}
+        return true;
+    };
 
 /** Adds an empty paragraph at `pos` and puts the caret in it. */
 export function insertParagraph(view, pos) {

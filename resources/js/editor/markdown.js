@@ -191,6 +191,8 @@ function writeBlock(node) {
             return `${'#'.repeat(node.attrs.level)} ${writeInline(node.content).replace(/\n/g, ' ')}`;
         case 'horizontalRule':
             return '---';
+        case 'drawing':
+            return '*[drawing]*';
         case 'codeBlock': {
             const code = (node.content ?? []).map((child) => child.text).join('');
             const fence = '`'.repeat(Math.max(3, ...[...code.matchAll(/`+/g)].map((run) => run[0].length + 1)));

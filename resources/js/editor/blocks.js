@@ -1,4 +1,4 @@
-/** The slash menu, in the prototype's order. Drawing arrives with its own block. */
+/** The slash menu, in the prototype's order. */
 export const BLOCKS = [
     { key: 'p', label: 'Text', glyph: 'Aa', hint: '', keys: 'text paragraph plain' },
     { key: 'h1', label: 'Heading 1', glyph: 'H1', hint: '#', keys: 'heading title h1' },
@@ -10,6 +10,7 @@ export const BLOCKS = [
     { key: 'quote', label: 'Quote', glyph: '“', hint: '>', keys: 'quote blockquote' },
     { key: 'code', label: 'Code', glyph: '</>', hint: '```', keys: 'code snippet pre' },
     { key: 'hr', label: 'Divider', glyph: '—', hint: '---', keys: 'divider line separator hr' },
+    { key: 'draw', label: 'Drawing', glyph: '✎', hint: '/draw', keys: 'draw drawing sketch canvas pen doodle' },
 ];
 
 export function filterBlocks(query) {

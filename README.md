@@ -2,11 +2,12 @@
 
 A minimal notepad that runs in the browser. Laravel only serves the page; notes are never stored on a server, and there is no database.
 
-**Status:** the interface and the editor work. Drawing, saving and offline support are not built yet: notes are held in memory and are lost on reload.
+**Status:** the interface, the editor and drawing work. Saving and offline support are not built yet: notes are held in memory and are lost on reload.
 
 ## Writing
 
 - Type `/` for blocks: headings, bulleted, numbered and to-do lists, quote, code, divider.
+- `/draw` adds a sketch area for mouse, touch or stylus: pen, whole-stroke eraser, five colours, three thicknesses.
 - Markdown shortcuts: `#`, `##`, `###`, `-`, `1.`, `[]`, `>`, three backticks, `---`.
 - Select text for bold, italic, strikethrough and inline code. Ctrl/Cmd+B and I work too.
 - Drag the `⋮⋮` handle to reorder blocks, or press Alt+↑ / Alt+↓.
@@ -37,7 +38,7 @@ npm test
 
 ## Offline
 
-Not implemented yet. It will use a web manifest and a service worker.
+Not implemented yet. It will use a web manifest and a service worker. The drawing and drag-grip scripts load on demand, so the service worker will need to cache them up front.
 
 ## Deploy
 

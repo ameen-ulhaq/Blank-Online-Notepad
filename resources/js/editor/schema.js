@@ -21,6 +21,7 @@ import Text from '@tiptap/extension-text';
 import { Dropcursor } from '@tiptap/extensions/drop-cursor';
 import { Gapcursor } from '@tiptap/extensions/gap-cursor';
 import { UndoRedo } from '@tiptap/extensions/undo-redo';
+import { Drawing } from './drawing/node.js';
 
 /**
  * A "Heading 1" block must not be an <h1>: the page's one h1 belongs to the
@@ -56,6 +57,7 @@ export const schemaExtensions = [
     CodeBlock.configure({ enableTabIndentation: true, tabSize: 2, HTMLAttributes: { spellcheck: 'false' } }),
     NoteHeading.configure({ levels: [1, 2, 3] }),
     Divider,
+    Drawing,
     BulletList,
     OrderedList,
     ListItem,
