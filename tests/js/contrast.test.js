@@ -48,7 +48,7 @@ test('both dark theme blocks hold the same tokens', () => {
 
 test('--mute colours only icons', () => {
     // Add a selector here only if it draws an icon or a stroke, never text.
-    const icons = ['.ib', '#state:hover', '#side .sf', '.item .x'];
+    const icons = ['.ib', '#state:hover', '#side .sf', '.item .x', '.grip'];
 
     const others = rules
         .filter(([, , body]) => /(^|[;\s])color:\s*var\(--mute\)/.test(body))

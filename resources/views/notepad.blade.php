@@ -17,14 +17,14 @@ x-data="notepad" :class="{ 'side-open': sideOpen }"
         <div id="page">
             {{-- Not an <h1>: the page's one heading belongs to the content section. --}}
             <div id="title" x-ref="title" data-ph="Untitled" role="textbox" aria-label="Note title" spellcheck="false"
-                contenteditable="plaintext-only" @input="editTitle()" @keydown.enter.prevent></div>
-            <div id="blocks">
-                <p class="ed-placeholder">The editor goes here.</p>
-            </div>
-            <div id="tail"></div>
+                contenteditable="plaintext-only" @input="editTitle()"
+                @keydown.enter.prevent="focusBody()" @keydown.arrow-down.prevent="focusBody()"></div>
+            <div id="blocks" x-ref="blocks"></div>
+            <div id="tail" @click="continueBelow()"></div>
         </div>
     </main>
 
     @include('partials.sidebar')
+    @include('partials.editor-popups')
     @include('partials.toast')
 @endsection

@@ -1,0 +1,86 @@
+/* Slash menu and selection toolbar. */
+
+#menu[hidden],
+#tb[hidden] {
+    display: none;
+}
+
+#menu {
+    position: fixed;
+    z-index: 40;
+    width: 268px;
+    max-height: 312px;
+    overflow: auto;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 12px 36px #0000001f, 0 2px 6px #0000000f;
+    padding: 5px;
+}
+
+.mi {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.mi.on {
+    background: var(--active);
+}
+
+.mi .gl {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--mute-text);
+    background: var(--panel);
+}
+
+.mi .lb {
+    flex: 1;
+}
+
+.mi .ht {
+    font-size: 12px;
+    color: var(--mute-text);
+    font-family: ui-monospace, Menlo, monospace;
+}
+
+#tb {
+    position: fixed;
+    z-index: 35;
+    display: flex;
+    gap: 1px;
+    padding: 3px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 9px;
+    box-shadow: 0 6px 20px #0003;
+    transform: translate(-50%, -100%);
+}
+
+#tb button {
+    border: 0;
+    background: none;
+    color: inherit;
+    width: 30px;
+    height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13.5px;
+}
+
+#tb button:hover,
+#tb button[aria-pressed=true] {
+    background: #ffffff26;
+}
