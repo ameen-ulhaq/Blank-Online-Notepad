@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.app', ['seo' => ['show_faq' => true]])
 
 @section('body_attributes')
 x-data="notepad" :class="{ 'side-open': sideOpen }"
@@ -22,6 +22,8 @@ x-data="notepad" :class="{ 'side-open': sideOpen }"
             <div id="blocks" x-ref="blocks"></div>
             <div id="tail" @click="continueBelow()"></div>
         </div>
+
+        @include('partials.about')
     </main>
 
     @include('partials.sidebar')

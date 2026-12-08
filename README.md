@@ -119,4 +119,12 @@ Nginx also needs `application/manifest+json webmanifest;` in its MIME types if i
 
 `SEO_INDEXABLE` is `false` by default: every page is marked `noindex, nofollow` and `/robots.txt` disallows everything. Set `SEO_INDEXABLE=true` on the public production site to allow indexing and list the sitemap in `/robots.txt`. Re-run `php artisan optimize` after changing it.
 
-SEO defaults live in `config/seo.php`.
+SEO defaults and the FAQ live in `config/seo.php`; the content under the editor is `resources/views/partials/about.blade.php`. Every response carries an `X-Robots-Tag` header matching the robots meta tag.
+
+## Launch checklist
+
+- [ ] Set `APP_URL` to the public HTTPS address.
+- [ ] Set `SEO_INDEXABLE=true`, then run `php artisan optimize`.
+- [ ] Check `/robots.txt` allows crawling and lists the sitemap.
+- [ ] Add the site to Google Search Console and submit `/sitemap.xml`.
+- [ ] Paste the address into a link-preview tester and check `og-image.png`, title and description.

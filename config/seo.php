@@ -9,7 +9,6 @@ return [
     'site_name' => 'Blank',
     'title' => 'Blank: Online Notepad That Works Offline',
     'description' => 'Free, clean online notepad with blocks, drawing and dark mode. Saves in your browser and works offline. No sign-up.',
-    'keywords' => 'online notepad, offline notepad, notepad that works offline, free online notepad, online notepad with drawing',
     'robots' => 'index, follow',
 
     // While false, every page is noindex and robots.txt disallows everything,
@@ -28,4 +27,30 @@ return [
     'locale' => 'en_US',
     'og_type' => 'website',
     'twitter_card' => 'summary_large_image',
+
+    // Shown under the editor, and repeated as FAQPage structured data on pages
+    // that set 'show_faq'.
+    'show_faq' => false,
+    'faq' => [
+        [
+            'question' => 'Where are my notes stored?',
+            'answer' => 'In this browser, on this device. Clearing the site’s data deletes them, and they do not appear in other browsers or on other devices.',
+        ],
+        [
+            'question' => 'Does it work offline?',
+            'answer' => 'Yes. Open the page once while connected. After that you can write, draw and reload with no connection.',
+        ],
+        [
+            'question' => 'How do I back up my notes?',
+            'answer' => 'Open the notes panel and choose Export notes to save a file. Import notes reads it back, here or in another browser.',
+        ],
+        [
+            'question' => 'Is it free?',
+            'answer' => 'Yes. Blank is free to use and needs no account.',
+        ],
+        [
+            'question' => 'How does sharing work?',
+            'answer' => 'Copy link puts the note inside the link itself. Anyone with the link can read it, and it cannot be taken back. For a very large note, Blank offers a file instead.',
+        ],
+    ],
 ];
