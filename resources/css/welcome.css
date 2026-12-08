@@ -17,7 +17,7 @@
     padding: 14px 16px 14px 18px;
     background: var(--panel);
     border-radius: 14px;
-    color: var(--mute);
+    color: var(--mute-text);
     font-size: 14px;
     line-height: 1.55;
 }

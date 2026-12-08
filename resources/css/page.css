@@ -19,8 +19,7 @@
 
 #title:empty::before {
     content: attr(data-ph);
-    color: var(--mute);
-    opacity: .45;
+    color: var(--mute-text);
 }
 
 #tail {
