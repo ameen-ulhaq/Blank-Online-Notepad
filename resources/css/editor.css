@@ -97,8 +97,9 @@
     user-select: none;
 }
 
-.ProseMirror ul[data-type=taskList] input {
-    appearance: none;
+/* The box is drawn by the label; the real checkbox lies over it, larger and unseen. */
+.ProseMirror ul[data-type=taskList] > li > label::before {
+    content: "";
     /* 17px inside the border, as the prototype's box was drawn. */
     box-sizing: content-box;
     position: absolute;
@@ -106,15 +107,32 @@
     top: 9px;
     width: 17px;
     height: 17px;
-    margin: 0;
     border: 1.6px solid var(--mute);
     border-radius: 5px;
-    background: none;
-    cursor: pointer;
     transition: background .12s, border-color .12s;
 }
 
-.ProseMirror li[data-checked=true] > label > input {
+/* 24px square, centred on the box: big enough to tap. */
+.ProseMirror ul[data-type=taskList] input {
+    appearance: none;
+    position: absolute;
+    left: -1.5px;
+    top: 6.5px;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    cursor: pointer;
+}
+
+/* Keeps the focus ring where it was, around the box. */
+.ProseMirror ul[data-type=taskList] input:focus-visible {
+    outline-offset: -1px;
+}
+
+.ProseMirror ul[data-type=taskList] > li[data-checked=true] > label::before {
     background: var(--acc);
     border-color: var(--acc);
 }
@@ -277,8 +295,12 @@
     line-height: var(--lh);
 }
 
-[data-view=nb] .ProseMirror ul[data-type=taskList] input {
+[data-view=nb] .ProseMirror ul[data-type=taskList] > li > label::before {
     top: calc((var(--lh) - 17px)/2);
+}
+
+[data-view=nb] .ProseMirror ul[data-type=taskList] input {
+    top: calc((var(--lh) - 17px)/2 - 2.5px);
 }
 
 [data-view=nb] .ProseMirror li[data-checked=true] > label::after {
