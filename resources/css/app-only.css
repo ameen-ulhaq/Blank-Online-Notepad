@@ -46,8 +46,7 @@
     margin: 0;
     padding: 3px 2px;
     line-height: 1.65;
-    color: var(--mute);
-    opacity: .5;
+    color: var(--mute-text);
 }
 
 [data-view=nb] .ed-placeholder {

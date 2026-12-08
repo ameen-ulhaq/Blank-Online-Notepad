@@ -1,10 +1,16 @@
-/* Colour and line-height tokens: light, dark and system. */
+/*
+ * Colour and line-height tokens: light, dark and system.
+ *
+ * --mute is for icons and decorative strokes. Text uses --mute-text, which the
+ * prototype does not have; its values come from scripts/contrast.js.
+ */
 
 :root {
     --bg: #eceae3;
     --panel: #e2dfd7;
     --ink: #38362f;
     --mute: #8a867d;
+    --mute-text: #63605a;
     --line: #d8d4c9;
     --hover: #0000000a;
     --active: #00000010;
@@ -24,6 +30,7 @@
     --panel: #252524;
     --ink: #bebbb4;
     --mute: #84817a;
+    --mute-text: #94918b;
     --line: #2d2d2b;
     --hover: #ffffff0c;
     --active: #ffffff12;
@@ -43,6 +50,7 @@
         --panel: #252524;
         --ink: #bebbb4;
         --mute: #84817a;
+        --mute-text: #94918b;
         --line: #2d2d2b;
         --hover: #ffffff0c;
         --active: #ffffff12;
