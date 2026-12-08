@@ -38,4 +38,10 @@ Not implemented yet. It will use a web manifest and a service worker.
 4. Point the web root at `public/` and make `storage/` and `bootstrap/cache/` writable.
 5. `php artisan optimize`
 
+`/robots.txt` is served by Laravel, so the web server must pass it to `index.php`. Laravel's sample Nginx config has a `location = /robots.txt` block that stops this: remove it.
+
+## Search indexing
+
+`SEO_INDEXABLE` is `false` by default: every page is marked `noindex, nofollow` and `/robots.txt` disallows everything. Set `SEO_INDEXABLE=true` on the public production site to allow indexing and list the sitemap in `/robots.txt`. Re-run `php artisan optimize` after changing it.
+
 SEO defaults live in `config/seo.php`.

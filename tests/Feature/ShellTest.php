@@ -47,6 +47,32 @@ class ShellTest extends TestCase
         $this->assertStringContainsString(config('seo.description'), $html);
     }
 
+    public function test_nothing_is_indexable_when_the_flag_is_off(): void
+    {
+        config(['seo.indexable' => false]);
+
+        $this->get('/')->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+
+        $override = view('partials.seo', ['seo' => ['robots' => 'index, follow']])->render();
+        $this->assertStringContainsString('<meta name="robots" content="noindex, nofollow">', $override);
+
+        $this->get('/robots.txt')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+            ->assertContent("User-agent: *\nDisallow: /\n");
+    }
+
+    public function test_everything_is_indexable_when_the_flag_is_on(): void
+    {
+        config(['seo.indexable' => true]);
+
+        $this->get('/')->assertSee('<meta name="robots" content="index, follow">', false);
+
+        $this->get('/robots.txt')
+            ->assertOk()
+            ->assertContent("User-agent: *\nAllow: /\n\nSitemap: https://blank.example/sitemap.xml\n");
+    }
+
     public function test_sitemap_lists_the_home_page(): void
     {
         $response = $this->get('/sitemap.xml')

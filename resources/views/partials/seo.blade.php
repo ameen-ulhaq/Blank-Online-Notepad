@@ -3,6 +3,7 @@
     $base = rtrim(config('app.url'), '/');
     $canonical = $meta['canonical'] ?? $base.'/'.ltrim(request()->path(), '/');
     $image = $base.'/'.ltrim($meta['image'], '/');
+    $robots = config('seo.indexable') ? $meta['robots'] : 'noindex, nofollow';
 
     // Built in PHP because Blade would read "@context" as a directive.
     $jsonLd = [
@@ -23,7 +24,7 @@
 <title>{{ $meta['title'] }}</title>
 <meta name="description" content="{{ $meta['description'] }}">
 <meta name="keywords" content="{{ $meta['keywords'] }}">
-<meta name="robots" content="{{ $meta['robots'] }}">
+<meta name="robots" content="{{ $robots }}">
 <link rel="canonical" href="{{ $canonical }}">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="{{ $meta['theme_color']['light'] }}">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="{{ $meta['theme_color']['dark'] }}">

@@ -12,6 +12,10 @@ return [
     'keywords' => 'online notepad, offline notepad, notepad that works offline, free online notepad, online notepad with drawing',
     'robots' => 'index, follow',
 
+    // While false, every page is noindex and robots.txt disallows everything,
+    // whatever a view sets above.
+    'indexable' => (bool) env('SEO_INDEXABLE', false),
+
     // Null means: APP_URL plus the request path.
     'canonical' => null,
 
