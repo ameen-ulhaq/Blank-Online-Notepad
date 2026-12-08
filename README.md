@@ -2,7 +2,7 @@
 
 A minimal notepad that runs in the browser. Laravel only serves the page; notes are never stored on a server, and there is no database.
 
-**Status:** the interface, the editor and drawing work. Saving and offline support are not built yet: notes are held in memory and are lost on reload.
+**Status:** the interface, the editor, drawing and saving work. Offline support is not built yet.
 
 ## Writing
 
@@ -12,6 +12,17 @@ A minimal notepad that runs in the browser. Laravel only serves the page; notes 
 - Select text for bold, italic, strikethrough and inline code. Ctrl/Cmd+B and I work too.
 - Drag the `⋮⋮` handle to reorder blocks, or press Alt+↑ / Alt+↓.
 - Pasted Markdown becomes blocks, and the copy button exports the note as Markdown.
+
+## Saving
+
+- Notes are saved in this browser (IndexedDB) shortly after you stop typing. Clearing the site's data deletes them, so export a backup if they matter.
+- The notes panel searches titles and text, deletes with undo, and exports or imports all notes. Each note has its own `#n-<token>` link, which works in this browser only.
+- With two tabs open, each follows the other's changes. A tab never writes over a newer copy: if you edited both at once it offers to reload, and keeps your version as a second note.
+- If the browser blocks storage or it is full, the app says so and offers an export.
+
+The export file is `{ "app": "blank", "version": 1, "exportedAt": "…", "notes": [...] }`. Import merges by note id and keeps the newest copy.
+
+Storage sits behind the `NoteStore` interface in `resources/js/store/note-store.js`. The IndexedDB schema is versioned: add a `version()` block for a change, never edit a released one. An unsaved edit in a closing tab is held in `localStorage` for a moment and written on the next visit.
 
 ## Run
 

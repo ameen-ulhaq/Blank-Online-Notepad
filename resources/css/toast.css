@@ -1,15 +1,24 @@
-/* Toast with optional undo. */
+/* Toast with optional undo, and the notice above it that stays. */
 
-#toast[hidden] {
-    display: none;
-}
-
-#toast {
+#toasts {
     position: fixed;
     left: 50%;
     bottom: 22px;
     transform: translateX(-50%);
     z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+}
+
+.toast[hidden] {
+    display: none;
+}
+
+.toast {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -19,10 +28,10 @@
     padding: 9px 16px;
     border-radius: 10px;
     box-shadow: 0 8px 24px #0003;
-    max-width: calc(100vw - 32px);
 }
 
-#toast button {
+.toast button {
+    flex: none;
     border: 0;
     background: #ffffff22;
     color: inherit;
@@ -33,6 +42,6 @@
     font-size: 13px;
 }
 
-#toast button[hidden] {
+.toast button[hidden] {
     display: none;
 }

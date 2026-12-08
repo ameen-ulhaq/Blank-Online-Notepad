@@ -6,7 +6,7 @@
                 <x-icon name="x" />
             </button>
         </div>
-        <p>A quiet place to write.</p>
+        <p>A quiet place to write. Notes save automatically in this browser.</p>
         <ul class="keys">
             <li><kbd>/</kbd> blocks</li>
             <li><kbd>#</kbd> <kbd>-</kbd> <kbd>1.</kbd> <kbd>[]</kbd> markdown</li>
