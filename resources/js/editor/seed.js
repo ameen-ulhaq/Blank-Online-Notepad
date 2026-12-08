@@ -8,7 +8,7 @@ const WELCOME = `A quiet place to write. Press **/** for blocks, or type markdow
 - [ ] Drag the ⋮⋮ handle to reorder blocks
 - [ ] Hit the share icon to copy a link to this note
 - [ ] Type /draw to sketch right on the page
-> Notes are held in this tab for now. Reloading the page clears them.
+> Notes save automatically in this browser as you type.
 
 \`\`\`
 Route::view('/', 'notepad');

@@ -1,8 +1,9 @@
 <header id="bar">
-    <span id="state" class="ib" role="status" title="Saved for this session" aria-label="Saved for this session"
-        :class="{ busy }" :title="status" :aria-label="status">
+    <span id="state" class="ib" role="status" title="Saved" aria-label="Saved"
+        :class="{ busy, off: !persistent || unwritten }" :title="status" :aria-label="status">
         <x-icon name="saved" class="s-ok" />
         <x-icon name="spin" class="s-busy" />
+        <x-icon name="unsaved" class="s-off" />
     </span>
     <button type="button" id="newtop" class="ib" title="New note" aria-label="New note" @click="newNote()">
         <x-icon name="newnote" />

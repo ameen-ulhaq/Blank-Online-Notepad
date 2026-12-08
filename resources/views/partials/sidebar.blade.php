@@ -22,4 +22,9 @@
         </template>
         <div class="none" x-show="!visibleNotes.length" style="display: none">No notes found</div>
     </nav>
+    <div class="sb">
+        <button type="button" title="Save all notes to a file" @click="exportNotes()">Export notes</button>
+        <button type="button" title="Add notes from an exported file" @click="chooseImport()">Import notes</button>
+        <input type="file" x-ref="file" accept=".json,application/json" hidden @change="importNotes()">
+    </div>
 </aside>

@@ -42,3 +42,41 @@
 .item:focus-within .x {
     display: grid;
 }
+
+/* The save icon also has to say when nothing was saved. */
+#state .s-off {
+    display: none;
+}
+
+#state.off:not(.busy) .s-ok {
+    display: none;
+}
+
+#state.off:not(.busy) .s-off {
+    display: block;
+    color: var(--acc);
+}
+
+/* Export and import, under the note list. */
+#side .sb {
+    display: flex;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+}
+
+#side .sb button {
+    flex: 1;
+    height: 30px;
+    border: 0;
+    background: none;
+    color: var(--mute-text);
+    font-size: 13px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#side .sb button:hover {
+    background: var(--hover);
+    color: var(--ink);
+}

@@ -45,6 +45,16 @@ export function createEditor({ element, menu, toolbar, onChange, onExitTop, onDr
     };
 
     return {
+        /** Whether a document from outside, such as a backup, fits the schema. */
+        accepts(doc) {
+            try {
+                editor.schema.nodeFromJSON(doc).check();
+
+                return true;
+            } catch {
+                return false;
+            }
+        },
         /** Shows another note. A fresh state, so undo cannot reach the last one. */
         load(doc) {
             menu.hidden = true;

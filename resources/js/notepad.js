@@ -1,7 +1,12 @@
 import { copyText } from './clipboard.js';
+import { download } from './download.js';
 import { createEditor } from './editor/index.js';
 import { toMarkdown } from './editor/markdown.js';
-import { createNote } from './store/note-store.js';
+import { welcomeDoc } from './editor/seed.js';
+import { createAutosave } from './store/autosave.js';
+import { BackupError, parseBackup, toBackup } from './store/backup.js';
+import { copyNote, createNote } from './store/note-store.js';
+import { createRescue, recover } from './store/rescue.js';
 import { countWords, docText, formatDate, greeting } from './text.js';
 
 const root = document.documentElement;
@@ -15,12 +20,28 @@ function remember(key, value) {
     }
 }
 
+function recall(key) {
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
+
 const isDark = () => (root.dataset.theme || (prefersDark.matches ? 'dark' : 'light')) === 'dark';
 
-/** @param {import('./store/note-store.js').NoteStore} store */
-export function notepad(store) {
-    let saveTimer;
+const BLOCKED = 'Your browser is blocking storage, so notes will be lost when you close this tab.';
+
+const warnBeforeLeaving = (event) => event.preventDefault();
+
+/** @param {typeof import('./store/open-store.js').openStore} openStore */
+export function notepad(openStore) {
+    /** @type {import('./store/note-store.js').NoteStore} */
+    let store;
+    let autosave;
     let toastTimer;
+    let askedToPersist = false;
+    let edited = false;
     let flashTimer;
     // Looked up once. Alpine resolves $refs from the element that made the call,
     // and a note's delete button is gone by the time its undo runs.
@@ -35,6 +56,12 @@ export function notepad(store) {
         query: '',
         sideOpen: false,
         busy: false,
+        persistent: true,
+        /** Whether the open note has an edit that could not be written. */
+        unwritten: false,
+        /** Notes edited here and changed elsewhere at the same time. */
+        conflicts: [],
+        storageProblem: '',
         dark: isDark(),
         notebook: root.dataset.view === 'nb',
         greeting: greeting(new Date().getHours()),
@@ -44,13 +71,14 @@ export function notepad(store) {
         formatDate,
 
         async init() {
-            const { title, search, toggle, blocks } = this.$refs;
-            els = { title, search, toggle, scroller: this.$root.querySelector('main') };
+            const { title, search, toggle, blocks, file } = this.$refs;
+            els = { title, search, toggle, file, scroller: this.$root.querySelector('main') };
             editor = createEditor({
                 element: blocks,
                 menu: document.getElementById('menu'),
                 toolbar: document.getElementById('tb'),
                 onChange: (doc) => {
+                    if (!this.active) return;
                     this.active.doc = doc;
                     this.markDirty();
                 },
@@ -69,17 +97,52 @@ export function notepad(store) {
 
             prefersDark.addEventListener('change', () => (this.dark = isDark()));
 
-            this.notes = await store.list();
-            if (!this.notes.length) this.notes.push(createNote());
+            const opened = await openStore();
+            store = opened.store;
+            this.persistent = opened.persistent;
+            if (!this.persistent) this.storageProblem = BLOCKED;
+            const rescue = this.persistent ? createRescue() : undefined;
+            if (rescue) await recover(rescue, store);
+
+            autosave = createAutosave(store, {
+                rescue,
+                onChange: () => this.showSaveState(),
+                onSaved: () => {
+                    if (this.persistent) this.storageProblem = '';
+                },
+                onConflict: (id) => this.addConflict(id),
+                onError: (error) => this.showStorageError(error),
+            });
+
+            const notes = await store.list();
+            if (notes.length) {
+                notes.forEach((note) => autosave.seen(note));
+            } else {
+                notes.push(createNote({ title: 'Welcome', doc: welcomeDoc() }));
+                autosave.save(notes[0]);
+            }
+            this.notes = notes;
+
+            // Closing or leaving must not lose the last few keystrokes.
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden') autosave.park();
+            });
+            window.addEventListener('pagehide', () => autosave.park());
+            store.subscribe((ids) => this.applyChanges(ids));
 
             if (!this.routeHash()) {
-                this.open([...this.notes].sort((a, b) => b.updated - a.updated)[0].id);
+                const last = recall('notepad.last');
+                this.open(this.notes.some((note) => note.id === last) ? last : this.newest().id);
             }
             this.focusNote();
         },
 
         get active() {
             return this.notes.find((note) => note.id === this.activeId);
+        },
+
+        newest() {
+            return [...this.notes].sort((a, b) => b.updated - a.updated)[0];
         },
 
         get visibleNotes() {
@@ -94,19 +157,45 @@ export function notepad(store) {
             if (this.busy) return 'Saving…';
 
             const words = countWords(docText(this.active?.doc));
+            const state = this.persistent && !this.unwritten ? 'Saved' : 'Not saved';
 
-            return `Saved for this session · ${words} ${words === 1 ? 'word' : 'words'}`;
+            return `${state} · ${words} ${words === 1 ? 'word' : 'words'}`;
+        },
+
+        /** The message that stays until its cause is gone. */
+        get notice() {
+            const note = this.notes.find((candidate) => candidate.id === this.conflicts[0]);
+            if (note) {
+                const which = note.id === this.activeId ? 'This note' : `“${note.title || 'Untitled'}”`;
+
+                return { message: `${which} changed in another tab`, action: 'Reload' };
+            }
+
+            return this.storageProblem ? { message: this.storageProblem, action: 'Export notes' } : null;
+        },
+
+        noticeAction() {
+            if (this.conflicts.length) return this.reloadNote(this.conflicts[0]);
+
+            return this.exportNotes();
         },
 
         /* notes */
 
         open(id) {
-            this.flush();
+            autosave.flush();
             this.activeId = id;
-            els.title.textContent = this.active.title;
-            editor.load(this.active.doc);
+            this.show();
             els.scroller.scrollTop = 0;
             this.setHash();
+            this.showSaveState();
+            remember('notepad.last', id);
+        },
+
+        /** Puts the open note on screen. */
+        show() {
+            els.title.textContent = this.active.title;
+            editor.load(this.active.doc);
         },
 
         choose(id) {
@@ -136,15 +225,19 @@ export function notepad(store) {
         },
 
         newNote() {
+            if (!this.active) return;
+
             const note = createNote();
             this.notes.push(note);
-            store.save(note);
+            autosave.save(note);
             this.open(note.id);
             this.setSide(false);
             els.title.focus();
         },
 
         editTitle() {
+            if (!this.active) return;
+
             const field = els.title;
             // Browsers without plaintext-only can still insert line breaks.
             if (/\n/.test(field.textContent)) field.textContent = field.textContent.replace(/\n+/g, ' ');
@@ -155,39 +248,177 @@ export function notepad(store) {
         },
 
         markDirty() {
-            this.active.updated = Date.now();
-            this.busy = true;
-            clearTimeout(saveTimer);
-            saveTimer = setTimeout(() => this.flush(), 350);
-        },
+            edited = true;
+            autosave.mark(this.active);
 
-        /** Writes a pending edit now, before the active note changes. */
-        flush() {
-            if (!this.busy) return;
-
-            clearTimeout(saveTimer);
-            store.save(this.active);
-            this.busy = false;
+            // Asked on the first edit, not on arrival: some browsers show a prompt.
+            if (this.persistent && !askedToPersist) {
+                askedToPersist = true;
+                navigator.storage?.persist?.().catch(() => {});
+            }
         },
 
         deleteNote(id) {
-            this.flush();
+            autosave.flush();
             const index = this.notes.findIndex((note) => note.id === id);
             const [removed] = this.notes.splice(index, 1);
-            store.delete(id);
+            this.conflicts = this.conflicts.filter((other) => other !== id);
 
+            // Saved before the delete, so other tabs never see an empty list.
             if (!this.notes.length) {
                 const blank = createNote();
                 this.notes.push(blank);
-                store.save(blank);
+                autosave.save(blank);
             }
+            const deleted = autosave.remove(id);
             if (id === this.activeId) this.open(this.notes[Math.max(0, index - 1)].id);
 
-            this.notify('Note deleted', () => {
-                this.notes.splice(Math.min(index, this.notes.length), 0, removed);
-                store.save(removed);
-                this.open(removed.id);
+            this.notify('Note deleted', async () => {
+                const stored = await deleted;
+                // Another tab may have written to it just before it was deleted.
+                const back = stored && stored.updated > removed.updated ? stored : removed;
+                if (this.notes.some((note) => note.id === id)) return;
+
+                this.notes.splice(Math.min(index, this.notes.length), 0, back);
+                autosave.save(back);
+                this.open(id);
             });
+        },
+
+        /* saving */
+
+        showSaveState() {
+            this.busy = autosave.busy;
+            this.unwritten = autosave.hasFailed(this.activeId);
+
+            // Ask before closing a tab that holds the only copy of something.
+            const atRisk = autosave.stuck || (!this.persistent && edited);
+            window[atRisk ? 'addEventListener' : 'removeEventListener']('beforeunload', warnBeforeLeaving);
+        },
+
+        showStorageError(error) {
+            const full = [error?.name, error?.inner?.name].includes('QuotaExceededError');
+
+            this.storageProblem = full
+                ? 'Storage is full, so your latest changes are not saved. Export your notes, then free up space.'
+                : 'Your latest changes could not be saved. Export your notes to keep a copy.';
+        },
+
+        /* other tabs */
+
+        async applyChanges(ids) {
+            for (const id of ids) {
+                const stored = await store.get(id);
+                // Looked at after the read: an edit may have started meanwhile.
+                const local = this.notes.find((note) => note.id === id);
+
+                if (!stored) {
+                    // An edit in progress here outlives a delete made elsewhere.
+                    if (local && !autosave.isUnsaved(id)) await this.dropNote(id);
+                } else if (!local) {
+                    autosave.seen(stored);
+                    this.notes.push(stored);
+                } else if (stored.updated > (autosave.version(id) ?? local.updated)) {
+                    if (autosave.isUnsaved(id)) this.addConflict(id);
+                    else this.replaceNote(stored);
+                }
+            }
+        },
+
+        replaceNote(stored) {
+            autosave.seen(stored);
+            Object.assign(this.notes.find((note) => note.id === stored.id), stored);
+            if (stored.id === this.activeId) this.show();
+        },
+
+        async dropNote(id) {
+            autosave.discard(id);
+            this.notes = this.notes.filter((note) => note.id !== id);
+            this.conflicts = this.conflicts.filter((other) => other !== id);
+
+            if (!this.notes.length) {
+                const stored = await store.list();
+                stored.forEach((note) => autosave.seen(note));
+                this.notes = stored.length ? stored : [createNote()];
+                if (!stored.length) autosave.save(this.notes[0]);
+            }
+            if (id === this.activeId) {
+                this.open(this.newest().id);
+                this.notify('This note was deleted in another tab');
+            }
+        },
+
+        addConflict(id) {
+            // A refused write can report after its note has been deleted.
+            const known = this.notes.some((note) => note.id === id);
+            if (known && !this.conflicts.includes(id)) this.conflicts.push(id);
+        },
+
+        /** Takes the newer copy. What was typed here is kept as a separate note. */
+        async reloadNote(id) {
+            // Let a pending write be refused first, so it cannot report again afterwards.
+            autosave.flush();
+            await autosave.settled();
+            const stored = await store.get(id);
+            const local = this.notes.find((note) => note.id === id);
+            this.conflicts = this.conflicts.filter((other) => other !== id);
+            if (!local || !stored) return;
+
+            const content = (note) => JSON.stringify([note.title, note.doc]);
+            if (content(local) !== content(stored)) {
+                const kept = createNote({ title: `${local.title || 'Untitled'} (copy)`, doc: copyNote(local.doc) });
+                this.notes.push(kept);
+                autosave.save(kept);
+                this.notify('Your version was kept as a copy');
+            }
+            autosave.discard(id);
+            this.replaceNote(stored);
+        },
+
+        /* export and import */
+
+        async exportNotes() {
+            autosave.flush();
+            await autosave.settled();
+
+            const notes = new Map();
+            try {
+                (await store.exportAll()).forEach((note) => notes.set(note.id, note));
+            } catch {
+                this.notes.forEach((note) => notes.set(note.id, copyNote(note)));
+            }
+            // Edits that storage rejected belong in the file; stale ones do not.
+            autosave
+                .unwritten()
+                .filter((note) => !this.conflicts.includes(note.id))
+                .forEach((note) => notes.set(note.id, note));
+
+            const now = new Date();
+            const day = new Date(now - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+            download(`blank-notes-${day}.json`, toBackup([...notes.values()], now));
+        },
+
+        chooseImport() {
+            els.file.click();
+        },
+
+        async importNotes() {
+            const [file] = els.file.files;
+            els.file.value = ''; // So the same file can be chosen again.
+            if (!file || !this.active) return;
+
+            try {
+                const incoming = parseBackup(await file.text(), editor.accepts);
+                autosave.flush();
+                await autosave.settled();
+
+                const { added, updated, unchanged, ids } = await store.importAll(incoming);
+                await this.applyChanges(ids);
+                this.notify(`Imported: ${added} new, ${updated} updated, ${unchanged} unchanged`, null, 5000);
+            } catch (error) {
+                if (error instanceof BackupError) this.notify(error.message, null, 6000);
+                else this.showStorageError(error);
+            }
         },
 
         /* links */
@@ -232,10 +463,10 @@ export function notepad(store) {
 
         /* toast, copy and share */
 
-        notify(message, undo) {
+        notify(message, undo, duration = undo ? 6000 : 2400) {
             this.toast = { message, undo };
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => (this.toast = null), undo ? 6000 : 2400);
+            toastTimer = setTimeout(() => (this.toast = null), duration);
         },
 
         undoToast() {
