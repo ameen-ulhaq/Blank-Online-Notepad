@@ -37,3 +37,4 @@ Drawing node attrs: `strokes: [{ c: 'ink'|'red'|'blue'|'green'|'amber', w: numbe
 - Before every commit: `./vendor/bin/pint`, `npm run build`, `php artisan test` (and JS tests when they exist).
 - Ask before adding any dependency not listed here. List new dependencies and their licences in the PR description.
 - Keep a short `README.md` current (what it is, how to run, how to build, how offline works, how to deploy).
+- AGENTS.md's Laravel Boost step is intentionally skipped.
