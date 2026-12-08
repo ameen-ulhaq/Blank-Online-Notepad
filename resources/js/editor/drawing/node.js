@@ -56,6 +56,7 @@ export const Drawing = Node.create({
                 if (destroyed) return;
                 dom.textContent = '';
                 surface = canvas.mountDrawing(dom, current.attrs.strokes, {
+                    readOnly: !editor.isEditable,
                     change: (strokes) => canvas.writeStrokes(editor, getPos(), strokes),
                     remove: () => canvas.removeDrawing(editor, getPos(), this.storage.onDelete),
                 });

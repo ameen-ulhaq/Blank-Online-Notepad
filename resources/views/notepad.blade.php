@@ -27,4 +27,5 @@ x-data="notepad" :class="{ 'side-open': sideOpen }"
     @include('partials.sidebar')
     @include('partials.editor-popups')
     @include('partials.toast')
+    @include('partials.shared')
 @endsection

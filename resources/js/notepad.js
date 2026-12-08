@@ -1,4 +1,4 @@
-import { copyText } from './clipboard.js';
+import { copyText, copyWhenReady } from './clipboard.js';
 import { download } from './download.js';
 import { createEditor } from './editor/index.js';
 import { toMarkdown } from './editor/markdown.js';
@@ -41,6 +41,7 @@ export function notepad(openStore) {
     let store;
     let autosave;
     let updater;
+    let removePreview;
     let toastTimer;
     let askedToPersist = false;
     let edited = false;
@@ -65,6 +66,8 @@ export function notepad(openStore) {
         conflicts: [],
         storageProblem: '',
         updateReady: false,
+        /** @type {{ title: string, doc: object, view: string } | null} */
+        shared: null,
         dark: isDark(),
         notebook: root.dataset.view === 'nb',
         greeting: greeting(new Date().getHours()),
@@ -74,8 +77,8 @@ export function notepad(openStore) {
         formatDate,
 
         async init() {
-            const { title, search, toggle, blocks, file } = this.$refs;
-            els = { title, search, toggle, file, scroller: this.$root.querySelector('main') };
+            const { title, search, toggle, blocks, file, shared, preview } = this.$refs;
+            els = { title, search, toggle, file, shared, preview, scroller: this.$root.querySelector('main') };
             editor = createEditor({
                 element: blocks,
                 menu: document.getElementById('menu'),
@@ -421,9 +424,18 @@ export function notepad(openStore) {
                 .filter((note) => !this.conflicts.includes(note.id))
                 .forEach((note) => notes.set(note.id, note));
 
+            this.saveFile('blank-notes', [...notes.values()]);
+        },
+
+        /** One note, in the same format, so "Import notes" reads it. */
+        exportNote(note) {
+            this.saveFile('blank-note', [note]);
+        },
+
+        saveFile(name, notes) {
             const now = new Date();
             const day = new Date(now - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-            download(`blank-notes-${day}.json`, toBackup([...notes.values()], now));
+            download(`${name}-${day}.json`, toBackup(notes, now));
         },
 
         chooseImport() {
@@ -455,19 +467,65 @@ export function notepad(openStore) {
             history.replaceState(null, '', `#n-${this.active.token}`);
         },
 
-        /** Opens the note named in the address bar, if this browser has it. */
+        /**
+         * Follows the address bar: to a note in this browser, or to one carried
+         * in the link. The hash never leaves the browser; keep it that way.
+         */
         routeHash() {
-            const match = /^#n-([a-z0-9]+)$/.exec(location.hash);
+            const match = /^#n-(.+)$/.exec(location.hash);
             if (!match) return false;
 
             const note = this.notes.find((candidate) => candidate.token === match[1]);
-            if (!note) {
-                this.notify("That note isn't in this browser.");
-                return false;
-            }
-            if (note.id !== this.activeId) this.open(note.id);
+            if (note) {
+                if (note.id !== this.activeId) this.open(note.id);
 
-            return true;
+                return true;
+            }
+            // Local tokens are 8 characters; a note in a link is far longer.
+            if (match[1].length > 16) this.openShared(match[1]);
+            else this.notify("That note isn't in this browser.");
+
+            return false;
+        },
+
+        /* shared notes */
+
+        async openShared(token) {
+            // The note's text does not stay in the address bar or its history entry.
+            if (this.activeId) this.setHash();
+
+            try {
+                const { readShareToken, createPreview } = await import('./share/index.js');
+                const shared = await readShareToken(token, editor.accepts);
+
+                this.closeShared();
+                this.shared = shared;
+                removePreview = createPreview(els.preview, shared.doc);
+                els.shared.showModal();
+            } catch (error) {
+                const message = error?.name === 'ShareError' ? error.message : 'That shared link could not be opened.';
+                this.notify(message, null, 6000);
+            }
+        },
+
+        closeShared() {
+            removePreview?.();
+            removePreview = null;
+            this.shared = null;
+            if (els.shared.open) els.shared.close();
+        },
+
+        /** Always a new note: a link never changes one that is already here. */
+        addShared() {
+            if (!this.shared) return;
+
+            const { title, doc } = this.shared;
+            const note = createNote({ title: `${title || 'Untitled'} (shared)`, doc: copyNote(doc) });
+            this.closeShared();
+            this.notes.push(note);
+            autosave.save(note);
+            this.open(note.id);
+            this.focusNote();
         },
 
         /* sidebar */
@@ -491,8 +549,8 @@ export function notepad(openStore) {
 
         /* toast, copy and share */
 
-        notify(message, undo, duration = undo ? 6000 : 2400) {
-            this.toast = { message, undo };
+        notify(message, undo, duration = undo ? 6000 : 2400, { label, detail } = {}) {
+            this.toast = { message, undo, label, detail };
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => (this.toast = null), duration);
         },
@@ -502,23 +560,52 @@ export function notepad(openStore) {
             this.toast = null;
         },
 
-        async copyAndConfirm(text, button, message) {
-            const copied = await copyText(text);
-
+        flash(button) {
             this.flashed = button;
             clearTimeout(flashTimer);
             flashTimer = setTimeout(() => (this.flashed = null), 1400);
-            this.notify(copied ? message : 'Copy was blocked by the browser');
         },
 
-        share() {
-            this.setHash();
+        async share() {
+            if (!this.active) return;
 
-            return this.copyAndConfirm(location.href, 'share', 'Share link copied');
+            const note = copyNote(this.active);
+            const link = import('./share/index.js').then(async (module) => ({
+                ...(await module.createShareLink(note, this.notebook ? 'nb' : 'plain', location.origin + location.pathname, editor.accepts)),
+                kilobytes: module.kilobytes,
+            }));
+            // Started now, while the click still permits it.
+            const copying = copyWhenReady(link.then((result) => (result.ok ? result.url : Promise.reject(new Error()))));
+
+            let result;
+            try {
+                result = await link;
+            } catch {
+                return this.notify('The link could not be made. Reload the page and try again.', null, 5000);
+            }
+            const { ok, size, long, drawings, kilobytes } = result;
+
+            if (!ok) {
+                const measured = size ? ` (${kilobytes(size)})` : '';
+
+                return this.notify(`This note is too large for a link${measured}.`, () => this.exportNote(note), 10_000, {
+                    label: 'Export file',
+                });
+            }
+            if (!(await copying)) return this.notify('Copy was blocked by the browser');
+
+            this.flash('share');
+            const parts = [`Link size ${kilobytes(size)}.`];
+            if (drawings) parts.push(`Includes ${drawings === 1 ? 'the drawing' : `all ${drawings} drawings`}, stroke by stroke.`);
+            if (long) parts.push('Some chat apps may cut a link this long.');
+            this.notify('Link copied. Anyone with it can read this note.', null, long ? 9000 : 5000, { detail: parts.join(' ') });
         },
 
-        copyMarkdown() {
-            return this.copyAndConfirm(toMarkdown(this.active), 'copy', 'Copied as Markdown');
+        async copyMarkdown() {
+            const copied = await copyText(toMarkdown(this.active));
+
+            this.flash('copy');
+            this.notify(copied ? 'Copied as Markdown' : 'Copy was blocked by the browser');
         },
 
         /* preferences */

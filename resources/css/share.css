@@ -1,0 +1,87 @@
+/* The shared-note dialog. */
+
+#shared {
+    width: min(640px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 20px 56px #00000040;
+}
+
+#shared[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#shared::backdrop {
+    background: #00000066;
+}
+
+#shared h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+#shared > p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--mute-text);
+}
+
+#shared .paper {
+    min-height: 120px;
+    overflow: auto;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+}
+
+#shared .paper[data-view=nb] {
+    font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: 17px;
+}
+
+#shared .name {
+    margin-bottom: 8px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+/* Read-only: nothing here invites a click, and drawings must let the page scroll. */
+#shared input[type=checkbox],
+#shared .dsvg {
+    cursor: default;
+}
+
+#shared .dsvg {
+    touch-action: auto;
+}
+
+#shared .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+#shared .actions button {
+    min-height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+#shared .actions .primary {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+}
