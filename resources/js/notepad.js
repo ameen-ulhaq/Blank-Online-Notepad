@@ -55,6 +55,14 @@ export function notepad(store) {
                     this.markDirty();
                 },
                 onExitTop: () => this.focusTitleEnd(),
+                onDrawingDeleted: (restore) => {
+                    const id = this.activeId;
+                    this.notify('Drawing deleted', () => {
+                        if (!this.notes.some((note) => note.id === id)) return;
+                        if (id !== this.activeId) this.open(id);
+                        restore();
+                    });
+                },
             });
             // Browsers without plaintext-only would leave the title read-only.
             if (title.contentEditable !== 'plaintext-only') title.contentEditable = 'true';

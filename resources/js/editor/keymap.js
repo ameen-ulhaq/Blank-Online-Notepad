@@ -28,7 +28,16 @@ function backspaceAtStart(editor) {
     }
     if (container?.type.name === 'blockquote') return editor.commands.lift('blockquote');
 
-    return false;
+    // A drawing is removed only with its own button, never by one stray key.
+    return $from.pos === $from.start(1) && $from.doc.resolve($from.before(1)).nodeBefore?.type.name === 'drawing';
+}
+
+function deleteAtEnd(editor) {
+    const { empty, $from } = editor.state.selection;
+    if (!empty || !$from.depth || $from.parentOffset < $from.parent.content.size) return false;
+    if (hasTextblock($from.doc, $from.after(), $from.after(1) - 1)) return false;
+
+    return $from.doc.resolve($from.after(1)).nodeAfter?.type.name === 'drawing';
 }
 
 /**
@@ -61,6 +70,9 @@ export const Keys = Extension.create({
                 return true;
             },
             Backspace: ({ editor }) => backspaceAtStart(editor),
+            'Mod-Backspace': ({ editor }) => backspaceAtStart(editor),
+            Delete: ({ editor }) => deleteAtEnd(editor),
+            'Mod-Delete': ({ editor }) => deleteAtEnd(editor),
             ArrowUp: ({ editor }) => {
                 const { empty, $from } = editor.state.selection;
                 const atTop = empty && editor.view.endOfTextblock('up') && !hasTextblock($from.doc, 0, $from.before());

@@ -1,0 +1,119 @@
+/*
+ * Drawing block. In the main stylesheet so the empty box already has its size
+ * before the drawing code arrives.
+ */
+
+.ProseMirror .dr {
+    position: relative;
+    flex: none;
+    height: calc(var(--lh) * 10);
+    margin: 6px 0;
+    border-radius: 12px;
+    background-color: var(--code);
+    background-image: radial-gradient(var(--line) 1px, #0000 1.3px);
+    background-size: 20px 20px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow: hidden;
+    white-space: normal;
+    user-select: none;
+}
+
+[data-view=nb] .ProseMirror .dr {
+    margin: 0;
+}
+
+.dsvg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.dr.er .dsvg {
+    cursor: cell;
+}
+
+.dsvg path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dt {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 4px 14px #0000001a;
+    max-width: calc(100% - 20px);
+    overflow-x: auto;
+}
+
+.dt button {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: none;
+    color: var(--mute);
+    border-radius: 7px;
+    cursor: pointer;
+    padding: 0;
+}
+
+.dt button:hover {
+    background: var(--hover);
+    color: var(--ink);
+}
+
+.dt button.on {
+    background: var(--active);
+    color: var(--ink);
+}
+
+.dt .i {
+    width: 16px;
+    height: 16px;
+}
+
+.dt .cd::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--cc);
+    display: block;
+}
+
+.dt .cd.on {
+    background: none;
+}
+
+.dt .cd.on::after {
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--mute);
+}
+
+.dt .sz i {
+    display: block;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.dt .sep {
+    flex: none;
+    width: 1px;
+    height: 16px;
+    background: var(--line);
+    margin: 0 3px;
+}

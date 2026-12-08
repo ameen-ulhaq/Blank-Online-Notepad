@@ -16,8 +16,9 @@ import { SelectionToolbar } from './toolbar.js';
  * @param {HTMLElement} options.toolbar The selection toolbar.
  * @param {(doc: object) => void} options.onChange
  * @param {() => void} options.onExitTop
+ * @param {(restore: () => void) => void} options.onDrawingDeleted
  */
-export function createEditor({ element, menu, toolbar, onChange, onExitTop }) {
+export function createEditor({ element, menu, toolbar, onChange, onExitTop, onDrawingDeleted }) {
     const editor = new Editor({
         element,
         injectCSS: false,
@@ -35,6 +36,8 @@ export function createEditor({ element, menu, toolbar, onChange, onExitTop }) {
         },
         onUpdate: () => onChange(editor.getJSON()),
     });
+
+    editor.storage.drawing.onDelete = onDrawingDeleted;
 
     const select = (selection) => {
         editor.view.dispatch(editor.state.tr.setSelection(selection));

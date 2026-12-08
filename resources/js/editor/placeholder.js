@@ -1,4 +1,4 @@
-import { Placeholder } from '@tiptap/extensions';
+import { Placeholder } from '@tiptap/extensions/placeholder';
 
 function textFor({ editor, node, pos }) {
     if (node.type.name === 'heading') return `Heading ${node.attrs.level}`;
