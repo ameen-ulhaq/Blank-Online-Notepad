@@ -3,6 +3,7 @@ import { download } from './download.js';
 import { createEditor } from './editor/index.js';
 import { toMarkdown } from './editor/markdown.js';
 import { welcomeDoc } from './editor/seed.js';
+import { offline } from './offline.js';
 import { createAutosave } from './store/autosave.js';
 import { BackupError, parseBackup, toBackup } from './store/backup.js';
 import { copyNote, createNote } from './store/note-store.js';
@@ -39,6 +40,7 @@ export function notepad(openStore) {
     /** @type {import('./store/note-store.js').NoteStore} */
     let store;
     let autosave;
+    let updater;
     let toastTimer;
     let askedToPersist = false;
     let edited = false;
@@ -62,6 +64,7 @@ export function notepad(openStore) {
         /** Notes edited here and changed elsewhere at the same time. */
         conflicts: [],
         storageProblem: '',
+        updateReady: false,
         dark: isDark(),
         notebook: root.dataset.view === 'nb',
         greeting: greeting(new Date().getHours()),
@@ -128,6 +131,10 @@ export function notepad(openStore) {
                 if (document.visibilityState === 'hidden') autosave.park();
             });
             window.addEventListener('pagehide', () => autosave.park());
+            updater = offline({
+                onUpdate: () => (this.updateReady = true),
+                canReload: () => this.saveForReload(),
+            });
             store.subscribe((ids) => this.applyChanges(ids));
 
             if (!this.routeHash()) {
@@ -171,13 +178,16 @@ export function notepad(openStore) {
                 return { message: `${which} changed in another tab`, action: 'Reload' };
             }
 
-            return this.storageProblem ? { message: this.storageProblem, action: 'Export notes' } : null;
+            if (this.storageProblem) return { message: this.storageProblem, action: 'Export notes' };
+
+            return this.updateReady ? { message: 'Update available', action: 'Update' } : null;
         },
 
         noticeAction() {
             if (this.conflicts.length) return this.reloadNote(this.conflicts[0]);
+            if (this.storageProblem) return this.exportNotes();
 
-            return this.exportNotes();
+            return updater.apply();
         },
 
         /* notes */
@@ -292,8 +302,26 @@ export function notepad(openStore) {
             this.unwritten = autosave.hasFailed(this.activeId);
 
             // Ask before closing a tab that holds the only copy of something.
-            const atRisk = autosave.stuck || (!this.persistent && edited);
-            window[atRisk ? 'addEventListener' : 'removeEventListener']('beforeunload', warnBeforeLeaving);
+            window[this.atRisk() ? 'addEventListener' : 'removeEventListener']('beforeunload', warnBeforeLeaving);
+        },
+
+        /** Whether leaving the page now would lose something. */
+        atRisk() {
+            return autosave.stuck || (!this.persistent && edited);
+        },
+
+        /** Writes what has been typed, and says whether a reload is now safe. */
+        async saveForReload() {
+            // Typing can carry on while a write is under way.
+            while (autosave.busy) {
+                autosave.flush();
+                await autosave.settled();
+            }
+            if (!this.atRisk()) return true;
+
+            this.notify('Not updated: some changes are not saved. Export your notes first.', null, 6000);
+
+            return false;
         },
 
         showStorageError(error) {
