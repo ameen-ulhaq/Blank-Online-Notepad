@@ -24,7 +24,7 @@ class ShellTest extends TestCase
             ->assertSee('<link rel="canonical" href="https://blank.example/">', false)
             ->assertSee('<meta property="og:image" content="https://blank.example/og-image.png">', false)
             ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
-            ->assertSee('<main id="app"></main>', false);
+            ->assertSee('<main id="app">', false);
     }
 
     public function test_home_has_valid_web_application_json_ld(): void

@@ -2,7 +2,7 @@
 
 A minimal notepad that runs in the browser. Laravel only serves the page; notes are never stored on a server, and there is no database.
 
-**Status:** app shell and SEO foundation only. The editor, note storage and offline support are not built yet.
+**Status:** the interface is in place (themes, plain and notebook views, notes sidebar). The editor, saving and offline support are not built yet: notes are held in memory and are lost on reload.
 
 ## Run
 
@@ -23,6 +23,7 @@ For development, run `npm run dev` next to `php artisan serve`.
 
 ```bash
 php artisan test
+npm test
 ./vendor/bin/pint
 ```
 
