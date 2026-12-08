@@ -1,0 +1,56 @@
+/* Additions the prototype does not have. */
+
+:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 1px;
+}
+
+#title {
+    outline: 0;
+}
+
+/* The card is in the HTML from the start, so showing it never shifts the page. */
+:root:not([data-welcome]) #welcomeWrap {
+    display: none;
+}
+
+/* Note rows use a real button so the list works from the keyboard. */
+.item .open {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 0 7px 10px;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    border-radius: inherit;
+}
+
+.item {
+    padding: 0 10px 0 0;
+}
+
+.item:focus-within .d {
+    display: none;
+}
+
+.item:focus-within .x {
+    display: grid;
+}
+
+/* Stands in for the editor until it exists. */
+.ed-placeholder {
+    margin: 0;
+    padding: 3px 2px;
+    line-height: 1.65;
+    color: var(--mute);
+    opacity: .5;
+}
+
+[data-view=nb] .ed-placeholder {
+    padding: 0 2px;
+    line-height: var(--lh);
+}

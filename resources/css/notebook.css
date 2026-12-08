@@ -1,0 +1,82 @@
+/* Notebook view: ruled paper. Block rules arrive with the editor. */
+
+[data-view=nb] body,
+[data-view=nb] main {
+    background: var(--desk);
+}
+
+[data-view=nb] #bar {
+    background: linear-gradient(var(--desk) 55%,#0000);
+}
+
+[data-view=nb] .wrap {
+    max-width: none;
+    width: min(780px,calc(100% - 28px));
+    padding: 0;
+}
+
+[data-view=nb] #page {
+    position: relative;
+    width: min(780px,calc(100% - 28px));
+    max-width: none;
+    margin: 8px auto 48px;
+    padding: var(--lh) 40px calc(var(--lh)*3) 84px;
+    min-height: calc(100dvh - 130px);
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(to bottom,#0000 0,#0000 calc(var(--lh) - 6px),var(--rule) calc(var(--lh) - 6px),var(--rule) calc(var(--lh) - 5px),#0000 calc(var(--lh) - 5px),#0000 var(--lh));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px #0000000a,0 16px 44px #00000014;
+    font-family: ui-serif,"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    font-size: 17px;
+}
+
+[data-view=nb] #page::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 66px;
+    width: 1px;
+    background: var(--margin);
+    pointer-events: none;
+}
+
+[data-view=nb] #page::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle at 28px 12%,var(--desk) 0 7px,#0000 8px),radial-gradient(circle at 28px 50%,var(--desk) 0 7px,#0000 8px),radial-gradient(circle at 28px 88%,var(--desk) 0 7px,#0000 8px);
+}
+
+[data-view=nb] #title {
+    font-size: 1.95rem;
+    line-height: calc(var(--lh)*2);
+    margin: 0 0 var(--lh);
+    padding: 0 2px;
+    letter-spacing: -.01em;
+}
+
+[data-view=nb] #tail {
+    min-height: calc(var(--lh)*6);
+}
+
+@media(max-width:760px) {
+    :root {
+        --lh: 30px;
+    }
+
+    [data-view=nb] #page {
+        padding: var(--lh) 16px calc(var(--lh)*3) 52px;
+    }
+
+    [data-view=nb] #page::before {
+        left: 38px;
+    }
+
+    [data-view=nb] #page::after {
+        display: none;
+    }
+}

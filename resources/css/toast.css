@@ -1,0 +1,38 @@
+/* Toast with optional undo. */
+
+#toast[hidden] {
+    display: none;
+}
+
+#toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 13.5px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px #0003;
+    max-width: calc(100vw - 32px);
+}
+
+#toast button {
+    border: 0;
+    background: #ffffff22;
+    color: inherit;
+    border-radius: 7px;
+    padding: 4px 10px;
+    margin: -3px -6px -3px 0;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+#toast button[hidden] {
+    display: none;
+}
