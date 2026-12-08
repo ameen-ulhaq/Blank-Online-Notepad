@@ -98,9 +98,9 @@ function paintTools(host) {
 /**
  * @param {HTMLElement} host
  * @param {import('./node.js').Stroke[]} initial
- * @param {{ change: (strokes: object[]) => void, remove: () => void }} actions
+ * @param {{ change: (strokes: object[]) => void, remove: () => void, readOnly?: boolean }} actions
  */
-export function mountDrawing(host, initial, { change, remove }) {
+export function mountDrawing(host, initial, { change, remove, readOnly = false }) {
     let strokes = cleanStrokes(initial);
     let gesture = null; // The pointer currently drawing or erasing.
 
@@ -108,7 +108,8 @@ export function mountDrawing(host, initial, { change, remove }) {
     const svg = document.createElementNS(SVG, 'svg');
     svg.setAttribute('class', 'dsvg');
     svg.setAttribute('role', 'img');
-    host.append(toolbar, svg);
+    if (!readOnly) host.append(toolbar);
+    host.append(svg);
 
     const width = () => svg.getBoundingClientRect().width || 600;
 
@@ -199,7 +200,7 @@ export function mountDrawing(host, initial, { change, remove }) {
         toolbars.forEach(paintTools);
     });
 
-    svg.addEventListener('pointerdown', down);
+    if (!readOnly) svg.addEventListener('pointerdown', down);
     svg.addEventListener('pointermove', move);
     svg.addEventListener('pointerup', up);
     svg.addEventListener('pointercancel', up);
@@ -208,8 +209,10 @@ export function mountDrawing(host, initial, { change, remove }) {
     const resize = new ResizeObserver(() => !gesture && paint());
     resize.observe(svg);
 
-    toolbars.add(host);
-    paintTools(host);
+    if (!readOnly) {
+        toolbars.add(host);
+        paintTools(host);
+    }
     paint();
 
     return {

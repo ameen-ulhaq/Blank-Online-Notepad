@@ -12,7 +12,7 @@
         :class="{ on: notebook }" :title="notebook ? 'Plain view' : 'Notebook view'" :aria-pressed="notebook.toString()" @click="toggleView()">
         <svg class="i" aria-hidden="true" focusable="false"><use href="#i-book" :href="notebook ? '#i-page' : '#i-book'"/></svg>
     </button>
-    <button type="button" id="share" class="ib" title="Copy share link" aria-label="Copy share link" @click="share()">
+    <button type="button" id="share" class="ib" title="Copy link" aria-label="Copy link" @click="share()">
         <svg class="i" aria-hidden="true" focusable="false"><use href="#i-share" :href="flashed === 'share' ? '#i-check' : '#i-share'"/></svg>
     </button>
     <button type="button" id="copy" class="ib" title="Copy as Markdown" aria-label="Copy as Markdown" @click="copyMarkdown()">

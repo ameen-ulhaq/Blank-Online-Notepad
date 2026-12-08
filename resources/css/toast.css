@@ -30,6 +30,11 @@
     box-shadow: 0 8px 24px #0003;
 }
 
+.toast small {
+    display: block;
+    font-size: 12px;
+}
+
 .toast button {
     flex: none;
     border: 0;

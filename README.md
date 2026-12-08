@@ -2,7 +2,7 @@
 
 A minimal notepad that runs in the browser. Laravel only serves the page; notes are never stored on a server, and there is no database.
 
-**Status:** the interface, the editor, drawing, saving and offline use work. The app can be installed.
+**Status:** the interface, the editor, drawing, saving, offline use and sharing by link work. The app can be installed.
 
 ## Writing
 
@@ -16,13 +16,26 @@ A minimal notepad that runs in the browser. Laravel only serves the page; notes 
 ## Saving
 
 - Notes are saved in this browser (IndexedDB) shortly after you stop typing. Clearing the site's data deletes them, so export a backup if they matter.
-- The notes panel searches titles and text, deletes with undo, and exports or imports all notes. Each note has its own `#n-<token>` link, which works in this browser only.
+- The notes panel searches titles and text, deletes with undo, and exports or imports all notes. The address bar holds a `#n-<token>` link to the open note, which works in this browser only. To send a note to someone, use Copy link.
 - With two tabs open, each follows the other's changes. A tab never writes over a newer copy: if you edited both at once it offers to reload, and keeps your version as a second note.
 - If the browser blocks storage or it is full, the app says so and offers an export.
 
 The export file is `{ "app": "blank", "version": 1, "exportedAt": "…", "notes": [...] }`. Import merges by note id and keeps the newest copy.
 
 Storage sits behind the `NoteStore` interface in `resources/js/store/note-store.js`. The IndexedDB schema is versioned: add a `version()` block for a change, never edit a released one. An unsaved edit in a closing tab is held in `localStorage` for a moment and written on the next visit.
+
+## Sharing
+
+**Copy link** puts the whole note inside the link: title, text, every drawing stroke, and the view. Nothing is uploaded.
+
+- **Anyone with the link can read the note.** There is no revoke and no expiry. Editing or deleting your note does not change a link already sent, and wherever you paste it keeps a copy.
+- The note sits after `#`, which browsers do not send to servers. Keep it that way: no analytics or logging may read `location.hash`.
+- Opening a link shows a read-only preview. **Add to my notes** saves it as a new note titled `<title> (shared)`; it never changes an existing one. This works offline in a browser that has opened the app before.
+- A link over 8 KB gets a warning that some chat apps may cut it. Over 32 KB, mostly drawings, no link is made and the note can be exported as a file instead.
+
+The link is `#n-` followed by `{ "v": 1, "title", "blocks", "view" }` as JSON, deflated (zlib) and written in base64url. A browser without `CompressionStream` writes it uncompressed, so its links are longer; one without `DecompressionStream` cannot open compressed links.
+
+A link is untrusted input (`resources/js/share/payload.js`): the document is rebuilt from an allow-list of node types, marks and values, checked against the editor's schema, and never treated as HTML. The editor has no link mark, so a payload with one is refused. Stroke values must be finite and within limits, colours and widths are held to the toolbar's, and anything damaged or oversized is refused whole.
 
 ## Run
 

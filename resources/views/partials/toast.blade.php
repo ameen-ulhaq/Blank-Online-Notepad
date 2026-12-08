@@ -8,8 +8,11 @@
     </div>
     <div role="status">
         <div id="toast" class="toast" hidden :hidden="!toast">
-            <span x-text="toast?.message"></span>
-            <button type="button" hidden :hidden="!toast?.undo" @click="undoToast()">Undo</button>
+            <span>
+                <span x-text="toast?.message"></span>
+                <small x-show="toast?.detail" x-text="toast?.detail" style="display: none"></small>
+            </span>
+            <button type="button" hidden :hidden="!toast?.undo" x-text="toast?.label || 'Undo'" @click="undoToast()">Undo</button>
         </div>
     </div>
 </div>
