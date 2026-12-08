@@ -1,0 +1,163 @@
+/* Floating notes panel. */
+
+#side {
+    position: fixed;
+    top: 56px;
+    right: 16px;
+    z-index: 30;
+    width: 296px;
+    max-height: min(540px,calc(100dvh - 72px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 20px 56px #00000026,0 2px 8px #0000000d;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(.985);
+    transform-origin: top right;
+    transition: opacity .16s,transform .16s,visibility .16s;
+}
+
+body.side-open #side {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+#side .sh {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+#side .sh .ib {
+    flex: none;
+}
+
+#side .sf {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    height: 34px;
+    background: var(--panel);
+    border-radius: 10px;
+    color: var(--mute);
+}
+
+#side .sf .i {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+#q {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    background: none;
+    outline: 0;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+}
+
+#q::placeholder {
+    color: var(--mute);
+}
+
+#list {
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-height: 40px;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.item:hover {
+    background: var(--hover);
+}
+
+.item.on {
+    background: var(--active);
+}
+
+.item .t {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.item .t.un {
+    color: var(--mute);
+}
+
+.item .d {
+    font-size: 12px;
+    color: var(--mute);
+    flex: none;
+}
+
+.item .x {
+    display: none;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 0;
+    background: none;
+    color: var(--mute);
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 0;
+}
+
+.item .x .i {
+    width: 14px;
+    height: 14px;
+}
+
+.item .x:hover {
+    background: var(--active);
+    color: var(--ink);
+}
+
+.item:hover .d {
+    display: none;
+}
+
+.item:hover .x {
+    display: grid;
+}
+
+.none {
+    color: var(--mute);
+    font-size: 13px;
+    padding: 10px;
+}
+
+@media(max-width:560px) {
+    #side {
+        right: 10px;
+        left: 10px;
+        width: auto;
+    }
+}

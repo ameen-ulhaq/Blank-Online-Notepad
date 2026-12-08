@@ -1,0 +1,85 @@
+/* Page reset, icons and icon buttons. */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+}
+
+body {
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background .2s,color .2s;
+}
+
+::selection {
+    background: var(--sel);
+}
+
+button {
+    font: inherit;
+    color: inherit;
+}
+
+@media (prefers-reduced-motion:reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none!important;
+        transition: none!important;
+    }
+}
+
+.i {
+    width: 18px;
+    height: 18px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ib {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: none;
+    color: var(--mute);
+    border-radius: 10px;
+    cursor: pointer;
+    padding: 0;
+    transition: background .15s,color .15s;
+}
+
+.ib:hover {
+    background: var(--hover);
+    color: var(--ink);
+}
+
+.ib:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 1px;
+}
+
+main {
+    height: 100dvh;
+    overflow: auto;
+    position: relative;
+}
+
+.ib.on {
+    background: var(--active);
+    color: var(--ink);
+}

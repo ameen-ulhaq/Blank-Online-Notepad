@@ -1,0 +1,53 @@
+/* Topbar and saved status. */
+
+#bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    padding: 10px 14px;
+    background: linear-gradient(var(--bg) 55%,#0000);
+}
+
+#bar .vr {
+    width: 1px;
+    height: 16px;
+    background: var(--line);
+    margin: 0 6px;
+}
+
+#state {
+    cursor: default;
+}
+
+#state:hover {
+    background: none;
+    color: var(--mute);
+}
+
+#state .s-busy {
+    display: none;
+}
+
+#state.busy .s-ok {
+    display: none;
+}
+
+#state.busy .s-busy {
+    display: block;
+    animation: spin .9s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+body.side-open #tog {
+    background: var(--active);
+    color: var(--ink);
+}
