@@ -1,14 +1,22 @@
 /**
- * Finds the --mute-text values: the shade of --mute closest to the original that
- * still reads at 4.5:1 on every surface text sits on. Run: node scripts/contrast.js
+ * Finds the muted colours: the shades closest to the prototype's --mute that still
+ * pass on every surface they sit on. --mute colours icons, --mute-text colours
+ * text. Run: node scripts/contrast.js
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const MINIMUM = 4.5;
-export const SURFACES = ['bg', 'panel', 'paper', 'code', 'desk'];
+export const TEXT_SURFACES = ['bg', 'panel', 'paper', 'code', 'desk'];
+// The notebook topbar sits on --desk, so icons need that one too.
+export const ICON_SURFACES = ['bg', 'panel', 'paper', 'desk'];
 // Translucent tints laid over --bg: the hovered and the selected note row.
-export const TINTS = ['hover', 'active'];
+const TINTS = ['hover', 'active'];
+
+export const TEXT_MINIMUM = 4.5;
+// WCAG asks 3:1 of icons. Light was moved to 3.1 for a margin; dark already passed 3.
+export const ICON_MINIMUM = { light: 3.1, dark: 3 };
+
+const PROTOTYPE_MUTE = { light: '#8a867d', dark: '#84817a' };
 
 const css = readFileSync(new URL('../resources/css/tokens.css', import.meta.url), 'utf8');
 
@@ -52,21 +60,21 @@ function over(tint, base) {
 }
 
 /** @returns {Record<string, string>} Surface name to opaque colour. */
-export function surfaces(tokens) {
+export function surfaces(tokens, names) {
     return Object.fromEntries([
-        ...SURFACES.map((name) => [name, tokens[name]]),
+        ...names.map((name) => [name, tokens[name]]),
         ...TINTS.map((name) => [`${name} on bg`, over(tokens[name], tokens.bg)]),
     ]);
 }
 
-/** Moves --mute toward black or white one small step at a time until it passes. */
-function nearestPassing(tokens, target) {
-    const from = channels(tokens.mute);
+/** Moves a colour toward black or white one small step at a time until it passes. */
+function nearestPassing(start, target, backgrounds, minimum) {
+    const from = channels(start);
 
     for (let step = 0; step <= 1000; step++) {
         const colour = toHex(from.map((value, i) => value + (channels(target)[i] - value) * (step / 1000)));
 
-        if (Object.values(surfaces(tokens)).every((surface) => ratio(colour, surface) >= MINIMUM)) return colour;
+        if (Object.values(backgrounds).every((surface) => ratio(colour, surface) >= minimum)) return colour;
     }
 
     throw new Error('No shade reaches the minimum.');
@@ -75,11 +83,18 @@ function nearestPassing(tokens, target) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const [name, target] of [['light', '#000000'], ['dark', '#ffffff']]) {
         const tokens = themes[name];
-        const value = nearestPassing(tokens, target);
 
-        console.log(`${name}: --mute-text ${value} (--mute ${tokens.mute})`);
-        for (const [surface, colour] of Object.entries(surfaces(tokens))) {
-            console.log(`  ${surface.padEnd(14)} ${colour}  ${ratio(value, colour).toFixed(2)}`);
+        for (const [token, names, minimum] of [
+            ['mute', ICON_SURFACES, ICON_MINIMUM[name]],
+            ['mute-text', TEXT_SURFACES, TEXT_MINIMUM],
+        ]) {
+            const backgrounds = surfaces(tokens, names);
+            const value = nearestPassing(PROTOTYPE_MUTE[name], target, backgrounds, minimum);
+
+            console.log(`${name}: --${token} ${value} (at least ${minimum}:1; tokens.css has ${tokens[token]})`);
+            for (const [surface, colour] of Object.entries(backgrounds)) {
+                console.log(`  ${surface.padEnd(14)} ${colour}  ${ratio(value, colour).toFixed(2)}`);
+            }
         }
     }
 }

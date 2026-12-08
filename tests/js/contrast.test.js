@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { MINIMUM, ratio, surfaces, themes } from '../../scripts/contrast.js';
+import {
+    ICON_MINIMUM,
+    ICON_SURFACES,
+    ratio,
+    surfaces,
+    TEXT_MINIMUM,
+    TEXT_SURFACES,
+    themes,
+} from '../../scripts/contrast.js';
 
 const folder = new URL('../../resources/css/', import.meta.url);
 
@@ -14,13 +22,23 @@ const rules = readdirSync(folder)
         return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((rule) => [file, rule[1].trim(), rule[2]]);
     });
 
-for (const [name, tokens] of Object.entries(themes)) {
-    test(`--mute-text reads at ${MINIMUM}:1 on every surface (${name})`, () => {
-        for (const [surface, colour] of Object.entries(surfaces(tokens))) {
-            const actual = ratio(tokens['mute-text'], colour);
+function assertReadable(tokens, token, names, minimum) {
+    for (const [surface, colour] of Object.entries(surfaces(tokens, names))) {
+        const actual = ratio(tokens[token], colour);
 
-            assert.ok(actual >= MINIMUM, `${surface}: ${actual.toFixed(2)}:1`);
-        }
+        assert.ok(actual >= minimum, `--${token} on ${surface}: ${actual.toFixed(2)}:1`);
+    }
+}
+
+for (const [name, tokens] of Object.entries(themes)) {
+    const icons = ICON_MINIMUM[name === 'light' ? 'light' : 'dark'];
+
+    test(`--mute-text reads at ${TEXT_MINIMUM}:1 on every surface (${name})`, () => {
+        assertReadable(tokens, 'mute-text', TEXT_SURFACES, TEXT_MINIMUM);
+    });
+
+    test(`--mute icons reach ${icons}:1 on every surface (${name})`, () => {
+        assertReadable(tokens, 'mute', ICON_SURFACES, icons);
     });
 }
 
