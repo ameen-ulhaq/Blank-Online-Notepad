@@ -28,7 +28,7 @@ Drawing node attrs: `strokes: [{ c: 'ink'|'red'|'blue'|'green'|'amber', w: numbe
 - Title: `Blank: Online Notepad That Works Offline`
 - Meta description (about 150 chars, no stuffing): `Free, clean online notepad with blocks, drawing and dark mode. Saves in your browser and works offline. No sign-up.`
 - Target phrases (use naturally in visible copy, never stuff): online notepad, offline notepad, notepad that works offline, free online notepad, online notepad with drawing.
-- `<meta name="keywords">` is ignored by Google; include it but do not rely on it.
+- No `<meta name="keywords">` tag: Google ignores it.
 - Required: canonical (built from `config('app.url')`), `lang`, robots meta, Open Graph + Twitter card with a 1200×630 image, `theme-color`, JSON-LD `WebApplication` (free, browser, offline capable), `robots.txt`, `/sitemap.xml`.
 - The app screen is mostly empty HTML, so add a **crawlable content section** under the editor (features, how offline works, privacy, short FAQ). Exactly one `<h1>`, located there. The note title in the editor is not an `h1`. Only add `FAQPage` JSON-LD if the FAQ is visible on the page.
 - All SEO values live in `config/seo.php` and are overridable per view through the `partials/seo.blade.php` partial.

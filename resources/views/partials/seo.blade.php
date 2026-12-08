@@ -13,17 +13,29 @@
         'url' => $canonical,
         'description' => $meta['description'],
         'image' => $image,
-        'applicationCategory' => 'UtilitiesApplication',
+        'applicationCategory' => 'Productivity',
         'operatingSystem' => 'Any',
         'browserRequirements' => 'Requires JavaScript and a modern web browser.',
         'featureList' => 'Works offline',
         'isAccessibleForFree' => true,
         'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
     ];
+
+    // Only where the same questions and answers are on the page.
+    $faqLd = $meta['show_faq'] ? [
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => array_map(fn (array $item) => [
+            '@type' => 'Question',
+            'name' => $item['question'],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['answer']],
+        ], $meta['faq']),
+    ] : null;
+
+    $encode = fn (array $data) => json_encode($data, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 @endphp
 <title>{{ $meta['title'] }}</title>
 <meta name="description" content="{{ $meta['description'] }}">
-<meta name="keywords" content="{{ $meta['keywords'] }}">
 <meta name="robots" content="{{ $robots }}">
 <link rel="canonical" href="{{ $canonical }}">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="{{ $meta['theme_color']['light'] }}">
@@ -46,4 +58,7 @@
 <meta name="twitter:image" content="{{ $image }}">
 <meta name="twitter:image:alt" content="{{ $meta['image_alt'] }}">
 
-<script type="application/ld+json">{!! json_encode($jsonLd, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>
+<script type="application/ld+json">{!! $encode($jsonLd) !!}</script>
+@if ($faqLd)
+<script type="application/ld+json">{!! $encode($faqLd) !!}</script>
+@endif

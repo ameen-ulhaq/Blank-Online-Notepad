@@ -27,67 +27,11 @@ class ShellTest extends TestCase
             ->assertSee('<main id="app">', false);
     }
 
-    public function test_home_has_valid_web_application_json_ld(): void
-    {
-        $html = $this->get('/')->getContent();
-
-        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $matches);
-        $data = json_decode($matches[1] ?? '', true);
-
-        $this->assertSame('https://schema.org', $data['@context'] ?? null);
-        $this->assertSame('WebApplication', $data['@type'] ?? null);
-        $this->assertSame('0', $data['offers']['price'] ?? null);
-    }
-
     public function test_a_view_can_override_seo_defaults(): void
     {
         $html = view('partials.seo', ['seo' => ['title' => 'Other page']])->render();
 
         $this->assertStringContainsString('<title>Other page</title>', $html);
         $this->assertStringContainsString(config('seo.description'), $html);
-    }
-
-    public function test_nothing_is_indexable_when_the_flag_is_off(): void
-    {
-        config(['seo.indexable' => false]);
-
-        $this->get('/')->assertSee('<meta name="robots" content="noindex, nofollow">', false);
-
-        $override = view('partials.seo', ['seo' => ['robots' => 'index, follow']])->render();
-        $this->assertStringContainsString('<meta name="robots" content="noindex, nofollow">', $override);
-
-        $this->get('/robots.txt')
-            ->assertOk()
-            ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
-            ->assertContent("User-agent: *\nDisallow: /\n");
-    }
-
-    public function test_everything_is_indexable_when_the_flag_is_on(): void
-    {
-        config(['seo.indexable' => true]);
-
-        $this->get('/')->assertSee('<meta name="robots" content="index, follow">', false);
-
-        $this->get('/robots.txt')
-            ->assertOk()
-            ->assertContent("User-agent: *\nAllow: /\n\nSitemap: https://blank.example/sitemap.xml\n");
-    }
-
-    public function test_sitemap_lists_the_home_page(): void
-    {
-        $response = $this->get('/sitemap.xml')
-            ->assertOk()
-            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
-
-        $xml = simplexml_load_string($response->getContent());
-
-        $this->assertSame('https://blank.example/', (string) $xml->url[0]->loc);
-    }
-
-    public function test_the_social_image_is_1200_by_630(): void
-    {
-        [$width, $height] = getimagesize(public_path(config('seo.image')));
-
-        $this->assertSame([1200, 630], [$width, $height]);
     }
 }

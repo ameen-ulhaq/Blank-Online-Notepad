@@ -41,6 +41,8 @@ class InterfaceTest extends TestCase
     public function test_the_note_title_is_not_a_heading(): void
     {
         $this->assertStringContainsString('<div id="title"', $this->html);
-        $this->assertStringNotContainsString('<h1', $this->html);
+        // The page's one h1 belongs to the content under the editor.
+        $this->assertSame(1, substr_count($this->html, '<h1'));
+        $this->assertGreaterThan(strpos($this->html, '<section id="about"'), strpos($this->html, '<h1'));
     }
 }
