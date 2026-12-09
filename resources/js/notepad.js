@@ -2,13 +2,12 @@ import { copyText, copyWhenReady } from './clipboard.js';
 import { download } from './download.js';
 import { createEditor } from './editor/index.js';
 import { toMarkdown } from './editor/markdown.js';
-import { welcomeDoc } from './editor/seed.js';
 import { offline } from './offline.js';
 import { createAutosave } from './store/autosave.js';
 import { BackupError, parseBackup, toBackup } from './store/backup.js';
 import { copyNote, createNote } from './store/note-store.js';
 import { createRescue, recover } from './store/rescue.js';
-import { countWords, docText, formatDate, greeting } from './text.js';
+import { countWords, docText, formatDate } from './text.js';
 
 const root = document.documentElement;
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
@@ -70,7 +69,6 @@ export function notepad(openStore) {
         shared: null,
         dark: isDark(),
         notebook: root.dataset.view === 'nb',
-        greeting: greeting(new Date().getHours()),
         flashed: null,
         /** @type {{ message: string, undo?: () => void } | null} */
         toast: null,
@@ -124,7 +122,8 @@ export function notepad(openStore) {
             if (notes.length) {
                 notes.forEach((note) => autosave.seen(note));
             } else {
-                notes.push(createNote({ title: 'Welcome', doc: welcomeDoc() }));
+                // A first visit starts with one empty note and nothing else.
+                notes.push(createNote());
                 autosave.save(notes[0]);
             }
             this.notes = notes;
@@ -623,11 +622,6 @@ export function notepad(openStore) {
             else delete root.dataset.view;
             remember('notepad.view', this.notebook ? 'nb' : 'plain');
             this.focusNote();
-        },
-
-        dismissWelcome() {
-            delete root.dataset.welcome;
-            remember('notepad.welcome', '1');
         },
     };
 }

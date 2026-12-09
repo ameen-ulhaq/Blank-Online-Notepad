@@ -15,6 +15,7 @@ A minimal notepad that runs in the browser. Laravel renders the page (live, or o
 
 ## Saving
 
+- A first visit opens one empty, untitled note with the cursor ready, and nothing else: no sample note, greeting or tour. Clearing the site's data brings back that same state.
 - Notes are saved in this browser (IndexedDB) shortly after you stop typing. Clearing the site's data deletes them, so export a backup if they matter.
 - The notes panel searches titles and text, deletes with undo, and exports or imports all notes. The address bar holds a `#n-<token>` link to the open note, which works in this browser only. To send a note to someone, use Copy link.
 - With two tabs open, each follows the other's changes. A tab never writes over a newer copy: if you edited both at once it offers to reload, and keeps your version as a second note.
@@ -58,6 +59,12 @@ For development, run `npm run dev` next to `php artisan serve`.
 php artisan test
 npm test
 ./vendor/bin/pint
+```
+
+Browser check of the first visit (needs Python Playwright and a built, served `dist/`, see `tests/e2e/first-visit.py`):
+
+```bash
+python3 tests/e2e/first-visit.py http://localhost:8766/
 ```
 
 ## Offline

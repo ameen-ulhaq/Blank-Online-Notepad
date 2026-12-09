@@ -21,9 +21,3 @@ export function formatDate(time, now = new Date()) {
         ? date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
         : date.toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
-
-export function greeting(hour) {
-    const hello = hour < 5 ? 'Still up?' : hour < 12 ? 'Good morning.' : hour < 17 ? 'Good afternoon.' : 'Good evening.';
-
-    return `${hello} Welcome to your notepad.`;
-}

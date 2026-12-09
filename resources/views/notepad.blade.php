@@ -12,7 +12,6 @@ x-data="notepad" :class="{ 'side-open': sideOpen }"
 
     <main id="app">
         @include('partials.topbar')
-        @include('partials.welcome')
 
         <div id="page">
             {{-- Not an <h1>: the page's one heading belongs to the content section. --}}

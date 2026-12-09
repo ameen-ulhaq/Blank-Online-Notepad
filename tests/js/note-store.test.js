@@ -105,3 +105,10 @@ test('dexie keeps notes between connections and tells other tabs', async () => {
     assert.equal((await third.get(note.id)).title, 'Kept');
     third.close();
 });
+
+test('a new note is empty and untitled', () => {
+    const note = createNote();
+
+    assert.equal(note.title, '');
+    assert.deepEqual(note.doc, { type: 'doc', content: [{ type: 'paragraph' }] });
+});
