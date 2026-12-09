@@ -12,7 +12,7 @@ const WELCOME = `Blank is a free online notepad for block notes. Press **/** for
 > Notes save automatically in this browser as you type. No sign-up.
 
 \`\`\`
-Route::view('/', 'notepad');
+A code block keeps its spacing, indents and line breaks.
 \`\`\`
 ---`;
 

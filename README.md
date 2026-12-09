@@ -1,6 +1,6 @@
 # Blank: Online Notepad That Works Offline
 
-A minimal notepad that runs in the browser. Laravel only serves the page; notes are never stored on a server, and there is no database.
+A minimal notepad that runs in the browser. Laravel renders the page (live, or once as a static export for GitHub Pages); notes are never stored on a server, and there is no database.
 
 **Status:** the interface, the editor, drawing, saving, offline use and sharing by link work. The app can be installed.
 
