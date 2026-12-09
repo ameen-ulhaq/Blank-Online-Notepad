@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { createDexieNoteStore } from '../../resources/js/store/dexie-note-store.js';
 import { createMemoryNoteStore } from '../../resources/js/store/memory-note-store.js';
-import { createNote, mergeNotes, randomToken } from '../../resources/js/store/note-store.js';
+import { createNote, mergeNotes, nextTitle, randomToken } from '../../resources/js/store/note-store.js';
 
 test('creates notes with an 8-character token', () => {
     assert.match(createNote().token, /^[a-z0-9]{8}$/);
@@ -111,4 +111,27 @@ test('a new note is empty and untitled', () => {
 
     assert.equal(note.title, '');
     assert.deepEqual(note.doc, { type: 'doc', content: [{ type: 'paragraph' }] });
+});
+
+test('new notes are titled Note 1, 2, 3 in order', () => {
+    const notes = [];
+    for (let i = 0; i < 3; i++) notes.push(createNote({ title: nextTitle(notes) }));
+
+    assert.deepEqual(notes.map((note) => note.title), ['Note 1', 'Note 2', 'Note 3']);
+});
+
+test('a deleted number is not used again', () => {
+    const notes = ['Note 1', 'Note 2', 'Note 3'].map((title) => createNote({ title }));
+    notes.splice(1, 1);
+
+    assert.equal(nextTitle(notes), 'Note 4');
+    // Even when the highest one goes, the next is one more than what is left.
+    assert.equal(nextTitle(notes.slice(0, 1)), 'Note 2');
+});
+
+test('only exact "Note N" titles count', () => {
+    const titles = ['Untitled', '', 'Note 7 (shared)', 'note 9', 'Notes 12', 'My Note 5', 'Note 2'];
+
+    assert.equal(nextTitle(titles.map((title) => ({ title }))), 'Note 3');
+    assert.equal(nextTitle([]), 'Note 1');
 });

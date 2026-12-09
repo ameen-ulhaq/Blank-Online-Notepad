@@ -3,7 +3,7 @@
 A clean, minimal, offline-first notepad that runs entirely in the browser. Laravel only serves the page; **notes never touch a server or database**.
 
 ## Reference spec
-`docs/prototype.html` (single-file, working prototype) is the source of truth for look and behaviour: colour tokens and themes, icons, floating right sidebar, topbar icons, plain vs notebook (ruled paper) view, slash menu, markdown shortcuts, floating selection toolbar, drag handle, drawing block, share/copy behaviour. Port it faithfully, except the welcome card, which is intentionally dropped: a first visit opens one empty note. Where the prototype hand-rolls something (its contenteditable editor), replace it with the libraries below but keep the same UX and the same CSS tokens.
+`docs/prototype.html` (single-file, working prototype) is the source of truth for look and behaviour: colour tokens and themes, icons, floating right sidebar, topbar icons, plain vs notebook (ruled paper) view, slash menu, markdown shortcuts, floating selection toolbar, drag handle, drawing block, share/copy behaviour. Port it faithfully, with two intended differences: the welcome card floats and hides itself (after 30 s, on dismiss or on typing) and a first visit opens one empty note titled "Note 1", not a seeded note. Where the prototype hand-rolls something (its contenteditable editor), replace it with the libraries below but keep the same UX and the same CSS tokens.
 
 ## Stack (do not add React, Vue or Livewire)
 - Laravel (latest installed version), Blade, Vite, Alpine.js
