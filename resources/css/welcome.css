@@ -30,9 +30,14 @@
     color: var(--ink);
 }
 
+/* One line, so the greeting that replaces this text can never change the height. */
 #welcome strong {
+    min-width: 0;
+    overflow: hidden;
     font-weight: 600;
     font-size: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 #welcome p {

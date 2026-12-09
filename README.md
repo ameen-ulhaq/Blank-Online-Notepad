@@ -94,16 +94,52 @@ Run `npm run build` and `php artisan serve`, then in Chrome:
 
 On iOS the installed app keeps its own storage: notes written in Safari are not in it. Export from one and import into the other.
 
-## Deploy
+## Deploying
 
-1. `composer install --no-dev --optimize-autoloader`
-2. `npm ci && npm run build` (also writes `public/sw.js`)
-3. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` and `APP_URL`. The canonical tag, social image URL and sitemap are built from `APP_URL`.
-4. Point the web root at `public/` and make `storage/` and `bootstrap/cache/` writable.
-5. `php artisan optimize`, and reload PHP-FPM so no old template stays in its cache.
-6. Serve over HTTPS: browsers run service workers only there (or on `localhost`).
+The live site is a static export on GitHub Pages at https://blank-online-notepad.ameenulhaq.com. No PHP runs in production: Laravel only renders the files once, at build time.
 
-Publish a release in one step if you can (for example by switching a symlink), so the new `sw.js` never meets the old page.
+### GitHub Pages
+
+One-time setup, by hand:
+
+1. Repository **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Same page, **Custom domain**: `blank-online-notepad.ameenulhaq.com`.
+3. At the DNS provider, add a `CNAME` record for `blank-online-notepad` pointing to `<github-user>.github.io`.
+4. When GitHub has issued the certificate, tick **Enforce HTTPS**. Service workers only run over HTTPS.
+5. Optional: **Settings → Secrets and variables → Actions → Variables**, add `SEO_INDEXABLE`. Leave it unset (or anything but `true`) until launch.
+
+After that, every push to `main` runs `.github/workflows/pages.yml` (or run it from the **Actions** tab):
+
+1. Install PHP 8.3 and Node, `composer install`, `npm ci`, `npm run build`.
+2. Run the JS and PHP tests. A failure stops the deploy.
+3. `composer install --no-dev --optimize-autoloader`, then `php artisan blank:export` with `APP_URL=https://blank-online-notepad.ameenulhaq.com` and `SEO_INDEXABLE` from the variable.
+4. Upload `dist/` and deploy it.
+5. `scripts/smoke.sh` checks the live site: status, content type and compression of `/`, `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, `/sw.js`, a missing page (must be the friendly 404), and the redirect from http to https. It retries once after a minute because the CDN can lag. It runs after the deploy, so a failure is a warning about the live site, not a rollback.
+
+To build the same files locally:
+
+```bash
+npm ci && npm run build
+APP_URL=https://blank-online-notepad.ameenulhaq.com php artisan blank:export   # writes dist/
+scripts/smoke.sh https://blank-online-notepad.ameenulhaq.com                    # after deploying
+```
+
+`blank:export` refuses to run if `APP_URL` is not an `https` address on a real host, so no file can name `localhost`. It writes `index.html`, `404.html`, `robots.txt`, the contents of `public/` (assets, icons, manifest, `sw.js`, `og-image.png`, `brand/`), `CNAME` and an empty `.nojekyll`. It writes `sitemap.xml` only when `SEO_INDEXABLE=true`.
+
+### What Pages cannot do
+
+- **Custom headers.** No `X-Robots-Tag`, no `Content-Security-Policy`, no `Cache-Control` of our own. Indexing is therefore controlled in the files: while `SEO_INDEXABLE=false` the export has `<meta name="robots" content="noindex, nofollow">`, a `robots.txt` with `Disallow: /` and no sitemap; when true it has none of that. On a PHP host the `RobotsHeader` middleware also sends the header.
+- **Long asset cache.** Pages sets a short cache lifetime (about ten minutes) on every file, including the hashed ones, and its CDN can serve a page up to that long after a deploy. The service worker copes: if the cached page names other files than this build's, the install fails and is retried on a later visit rather than caching a mismatched page.
+- **Redirects and rewrites.** Unknown paths get `404.html`.
+
+A free Cloudflare proxy in front of the domain could add headers, a CSP and longer caching later. Not set up.
+
+### A PHP host instead
+
+1. `composer install --no-dev --optimize-autoloader` and `npm ci && npm run build` (also writes `public/sw.js`).
+2. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` and `APP_URL`. The canonical tag, social image URL and sitemap are built from `APP_URL`.
+3. Point the web root at `public/`, make `storage/` and `bootstrap/cache/` writable, then `php artisan optimize` and reload PHP-FPM.
+4. Serve over HTTPS. Publish a release in one step if you can (for example by switching a symlink), so the new `sw.js` never meets the old page.
 
 The worker must not be cached by the web server or a CDN. `public/.htaccess` handles Apache; for Nginx:
 
@@ -115,16 +151,18 @@ Nginx also needs `application/manifest+json webmanifest;` in its MIME types if i
 
 `/robots.txt` is served by Laravel, so the web server must pass it to `index.php`. Laravel's sample Nginx config has a `location = /robots.txt` block that stops this: remove it.
 
+The site sets no cookies: the session and CSRF middleware are removed in `bootstrap/app.php`.
+
 ## Search indexing
 
-`SEO_INDEXABLE` is `false` by default: every page is marked `noindex, nofollow` and `/robots.txt` disallows everything. Set `SEO_INDEXABLE=true` on the public production site to allow indexing and list the sitemap in `/robots.txt`. Re-run `php artisan optimize` after changing it.
+`SEO_INDEXABLE` is `false` by default: every page is marked `noindex, nofollow` and `/robots.txt` disallows everything. Set `SEO_INDEXABLE=true` on the public production site to allow indexing and list the sitemap in `/robots.txt`. On GitHub Pages that means setting the `SEO_INDEXABLE` repository variable to `true` and re-running the workflow. On a PHP host, re-run `php artisan optimize` after changing it.
 
-SEO defaults and the FAQ live in `config/seo.php`; the content under the editor is `resources/views/partials/about.blade.php`. Every response carries an `X-Robots-Tag` header matching the robots meta tag.
+SEO defaults and the FAQ live in `config/seo.php`; the content under the editor is `resources/views/partials/about.blade.php`. On a PHP host every response also carries an `X-Robots-Tag` header matching the robots meta tag; GitHub Pages cannot send it, so the meta tag and `robots.txt` do the work there.
 
 ## Launch checklist
 
 - [ ] Set `APP_URL` to the public HTTPS address.
-- [ ] Set `SEO_INDEXABLE=true`, then run `php artisan optimize`.
+- [ ] Set the `SEO_INDEXABLE` repository variable to `true` and re-run the Pages workflow (on a PHP host: set it in `.env`, then `php artisan optimize`).
 - [ ] Check `/robots.txt` allows crawling and lists the sitemap.
 - [ ] Add the site to Google Search Console and submit `/sitemap.xml`.
 - [ ] Paste the address into a link-preview tester and check `og-image.png`, title and description.

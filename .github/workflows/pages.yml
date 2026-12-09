@@ -1,0 +1,84 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time. A newer push replaces a queued one, but never cancels a
+# deploy that is already running.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  APP_URL: https://blank-online-notepad.ameenulhaq.com
+  # Repository variable (Settings > Secrets and variables > Actions > Variables).
+  # Anything but "true" leaves the site noindex.
+  SEO_INDEXABLE: ${{ vars.SEO_INDEXABLE == 'true' && 'true' || 'false' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --prefer-dist
+          npm ci
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Build
+        run: npm run build
+
+      # The deploy stops here if anything fails.
+      - name: JavaScript tests
+        run: npm test
+
+      - name: PHP tests
+        run: php artisan test
+
+      - name: Export
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction
+          php artisan blank:export
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/smoke.sh
+          sparse-checkout-cone-mode: false
+
+      # The CDN can take a moment to serve the new files, so give it one retry.
+      - name: Smoke test
+        run: scripts/smoke.sh "$APP_URL" || { sleep 60; scripts/smoke.sh "$APP_URL"; }
