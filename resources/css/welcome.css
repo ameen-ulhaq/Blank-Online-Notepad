@@ -1,0 +1,104 @@
+/* Welcome card. */
+
+/*
+ * The card floats at the bottom of the screen: it is out of the page's flow, so
+ * showing, fading or removing it cannot move anything. Clicks pass through it,
+ * except on its own button.
+ */
+#welcomeWrap {
+    position: fixed;
+    z-index: 10;
+    left: 0;
+    right: 0;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: min(676px, calc(100% - 32px));
+    margin: 0 auto;
+    pointer-events: none;
+}
+
+#welcome {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px 14px 18px;
+    background: var(--panel);
+    border-radius: 14px;
+    box-shadow: 0 8px 28px rgb(0 0 0 / 0.14);
+    color: var(--mute-text);
+    font-size: 14px;
+    line-height: 1.55;
+    opacity: 1;
+    transition: opacity 0.25s ease;
+}
+
+#welcome.out {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #welcome {
+        transition: none;
+    }
+}
+
+#welcome .wt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--ink);
+}
+
+/*
+ * On a narrow screen the greeting wraps onto two lines. The card is anchored to
+ * the bottom, so growing would move it: the heading holds two lines from the
+ * start, for the plain line in the HTML as well.
+ */
+#welcome strong {
+    flex: 1 1 0;
+    min-width: 0;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+@media (max-width: 460px) {
+    #welcome strong {
+        min-height: 3.1em;
+    }
+}
+
+#welcome p {
+    margin: 0;
+}
+
+#welcome .keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+}
+
+#welcome kbd {
+    font: 12px ui-monospace,Menlo,monospace;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 5px;
+    color: var(--ink);
+}
+
+#welcome .ib {
+    flex: none;
+    pointer-events: auto;
+    width: 28px;
+    height: 28px;
+    margin: -4px -6px 0 0;
+}
+
+#welcome .ib .i {
+    width: 15px;
+    height: 15px;
+}

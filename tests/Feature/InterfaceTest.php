@@ -46,12 +46,25 @@ class InterfaceTest extends TestCase
         $this->assertGreaterThan(strpos($this->html, '<section id="about"'), strpos($this->html, '<h1'));
     }
 
-    public function test_the_page_has_no_welcome_card_or_greeting(): void
+    public function test_the_greeting_card_is_in_the_html_as_a_plain_line(): void
     {
-        $response = $this->get('/')->assertOk();
+        $html = $this->get('/')->assertOk()->getContent();
 
-        foreach (['id="welcome"', 'welcomeWrap', 'Welcome to your notepad', 'Good morning', 'Good evening', 'dismissWelcome'] as $text) {
-            $response->assertDontSee($text, false);
-        }
+        // A neutral line for the HTML; the time-of-day greeting replaces it on load.
+        $this->assertStringContainsString('<strong id="wTitle" x-text="greeting">Welcome to your notepad.</strong>', $html);
+        // It is never a tab stop, so it cannot take focus from the editor.
+        $this->assertMatchesRegularExpression('/<button[^>]*aria-label="Dismiss"[^>]*tabindex="-1"/', $html);
+        // It sits before the page and the content under it, in the static markup.
+        $this->assertLessThan(strpos($html, 'id="page"'), strpos($html, 'id="welcome"'));
+        $this->assertLessThan(strpos($html, '<section id="about"'), strpos($html, 'id="welcome"'));
+        $this->assertStringNotContainsString('Good morning', $html);
+    }
+
+    public function test_the_greeting_floats_so_it_takes_no_space(): void
+    {
+        $css = file_get_contents(resource_path('css/welcome.css'));
+
+        $this->assertMatchesRegularExpression('/#welcomeWrap\s*\{[^}]*position:\s*fixed/', $css);
+        $this->assertStringContainsString('prefers-reduced-motion', $css);
     }
 }

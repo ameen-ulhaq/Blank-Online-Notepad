@@ -49,6 +49,22 @@ export function createNote(fields = {}) {
     };
 }
 
+/**
+ * The title for a new note: "Note 1", then "Note 2", and so on. One more than
+ * the highest number in use, so a number is never reused after a deletion.
+ *
+ * @param {Pick<Note, 'title'>[]} notes
+ */
+export function nextTitle(notes) {
+    const highest = notes.reduce((top, { title }) => {
+        const match = /^Note (\d+)$/.exec(title ?? '');
+
+        return match ? Math.max(top, Number(match[1])) : top;
+    }, 0);
+
+    return `Note ${highest + 1}`;
+}
+
 /** Notes are plain JSON. This also unwraps Alpine's proxies, which IndexedDB rejects. */
 export const copyNote = (note) => JSON.parse(JSON.stringify(note));
 

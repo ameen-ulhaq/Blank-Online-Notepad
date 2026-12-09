@@ -5,9 +5,10 @@ import { toMarkdown } from './editor/markdown.js';
 import { offline } from './offline.js';
 import { createAutosave } from './store/autosave.js';
 import { BackupError, parseBackup, toBackup } from './store/backup.js';
-import { copyNote, createNote } from './store/note-store.js';
+import { hideGreeting } from './greeting.js';
+import { copyNote, createNote, nextTitle } from './store/note-store.js';
 import { createRescue, recover } from './store/rescue.js';
-import { countWords, docText, formatDate } from './text.js';
+import { countWords, docText, formatDate, greeting } from './text.js';
 
 const root = document.documentElement;
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
@@ -45,6 +46,9 @@ export function notepad(openStore) {
     let askedToPersist = false;
     let edited = false;
     let flashTimer;
+    let greetingTimer;
+    let greetingHandle;
+    let titleEdited = false;
     // Looked up once. Alpine resolves $refs from the element that made the call,
     // and a note's delete button is gone by the time its undo runs.
     let els;
@@ -69,6 +73,9 @@ export function notepad(openStore) {
         shared: null,
         dark: isDark(),
         notebook: root.dataset.view === 'nb',
+        greeting: greeting(new Date().getHours()),
+        /** 'show', then 'out' while it fades, then 'gone'. */
+        greetingState: 'show',
         flashed: null,
         /** @type {{ message: string, undo?: () => void } | null} */
         toast: null,
@@ -123,7 +130,7 @@ export function notepad(openStore) {
                 notes.forEach((note) => autosave.seen(note));
             } else {
                 // A first visit starts with one empty note and nothing else.
-                notes.push(createNote());
+                notes.push(createNote({ title: nextTitle(notes) }));
                 autosave.save(notes[0]);
             }
             this.notes = notes;
@@ -144,6 +151,7 @@ export function notepad(openStore) {
                 this.open(this.notes.some((note) => note.id === last) ? last : this.newest().id);
             }
             this.focusNote();
+            this.startGreeting();
         },
 
         get active() {
@@ -206,6 +214,7 @@ export function notepad(openStore) {
 
         /** Puts the open note on screen. */
         show() {
+            titleEdited = false;
             els.title.textContent = this.active.title;
             editor.load(this.active.doc);
         },
@@ -239,12 +248,12 @@ export function notepad(openStore) {
         newNote() {
             if (!this.active) return;
 
-            const note = createNote();
+            const note = createNote({ title: nextTitle(this.notes) });
             this.notes.push(note);
             autosave.save(note);
             this.open(note.id);
             this.setSide(false);
-            els.title.focus();
+            this.focusBody();
         },
 
         editTitle() {
@@ -256,6 +265,18 @@ export function notepad(openStore) {
             if (!field.textContent) field.innerHTML = '';
 
             this.active.title = field.textContent;
+            titleEdited = true;
+            this.markDirty();
+        },
+
+        /** A title the person has emptied becomes the next "Note N" again. */
+        restoreTitle() {
+            const edited = titleEdited;
+            titleEdited = false;
+            if (!edited || !this.active || this.active.title.trim()) return;
+
+            this.active.title = nextTitle(this.notes);
+            els.title.textContent = this.active.title;
             this.markDirty();
         },
 
@@ -614,6 +635,23 @@ export function notepad(openStore) {
             root.dataset.theme = theme;
             remember('notepad.theme', theme);
             this.dark = theme === 'dark';
+        },
+
+        /** Shows the greeting for a while, then fades it out. */
+        startGreeting() {
+            greetingHandle = hideGreeting(() => this.fadeGreeting());
+        },
+
+        dismissGreeting() {
+            greetingHandle?.dismiss();
+        },
+
+        fadeGreeting() {
+            if (this.greetingState !== 'show') return;
+
+            const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            this.greetingState = still ? 'gone' : 'out';
+            if (!still) greetingTimer = setTimeout(() => (this.greetingState = 'gone'), 300);
         },
 
         toggleView() {

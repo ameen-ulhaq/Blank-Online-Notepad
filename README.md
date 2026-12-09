@@ -15,7 +15,8 @@ A minimal notepad that runs in the browser. Laravel renders the page (live, or o
 
 ## Saving
 
-- A first visit opens one empty, untitled note with the cursor ready, and nothing else: no sample note, greeting or tour. Clearing the site's data brings back that same state.
+- A first visit opens one empty note titled "Note 1", with the cursor in its body, and nothing else: no sample note or tour. New notes are "Note 2", "Note 3" and so on: one more than the highest "Note N" in use, so a number is never reused after a deletion. The title is a real value; if you empty it, it becomes the next "Note N" when you leave the field. Existing notes, including ones called "Untitled", are never renamed. Clearing the site's data brings back the first-visit state.
+- A small greeting card floats at the bottom of the screen on every load. It takes no space, and fades after 30 seconds, when you press its × or when you start typing (`resources/js/greeting.js`). With reduced motion it disappears without a fade. The HTML has a plain "Welcome to your notepad." line; the time-of-day greeting replaces it when the script loads.
 - Notes are saved in this browser (IndexedDB) shortly after you stop typing. Clearing the site's data deletes them, so export a backup if they matter.
 - The notes panel searches titles and text, deletes with undo, and exports or imports all notes. The address bar holds a `#n-<token>` link to the open note, which works in this browser only. To send a note to someone, use Copy link.
 - With two tabs open, each follows the other's changes. A tab never writes over a newer copy: if you edited both at once it offers to reload, and keeps your version as a second note.
@@ -61,10 +62,11 @@ npm test
 ./vendor/bin/pint
 ```
 
-Browser check of the first visit (needs Python Playwright and a built, served `dist/`, see `tests/e2e/first-visit.py`):
+Browser checks of the first visit, the greeting card and the note titles (need Python Playwright and a built, served `dist/`):
 
 ```bash
 python3 tests/e2e/first-visit.py http://localhost:8766/
+python3 tests/e2e/greeting-and-titles.py http://localhost:8766/
 ```
 
 ## Offline

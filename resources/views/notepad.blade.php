@@ -12,11 +12,12 @@ x-data="notepad" :class="{ 'side-open': sideOpen }"
 
     <main id="app">
         @include('partials.topbar')
+        @include('partials.welcome')
 
         <div id="page">
             {{-- Not an <h1>: the page's one heading belongs to the content section. --}}
             <div id="title" x-ref="title" data-ph="Untitled" role="textbox" aria-label="Note title" spellcheck="false"
-                contenteditable="plaintext-only" @input="editTitle()"
+                contenteditable="plaintext-only" @input="editTitle()" @blur="restoreTitle()"
                 @keydown.enter.prevent="focusBody()" @keydown.arrow-down.prevent="focusBody()"></div>
             <div id="blocks" x-ref="blocks"></div>
             <div id="tail" @click="continueBelow()"></div>
