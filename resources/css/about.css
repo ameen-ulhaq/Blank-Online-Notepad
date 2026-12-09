@@ -53,7 +53,8 @@
 }
 
 #about summary {
-    padding: 10px 0;
+    min-height: 24px;
+    padding: 12px 0;
     cursor: pointer;
 }
 

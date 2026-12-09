@@ -19,6 +19,7 @@
 /public/hot
 /public/storage
 /public/sw.js
+/dist
 /storage/*.key
 /storage/pail
 /vendor
