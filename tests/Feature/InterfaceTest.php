@@ -45,4 +45,13 @@ class InterfaceTest extends TestCase
         $this->assertSame(1, substr_count($this->html, '<h1'));
         $this->assertGreaterThan(strpos($this->html, '<section id="about"'), strpos($this->html, '<h1'));
     }
+
+    public function test_the_page_has_no_welcome_card_or_greeting(): void
+    {
+        $response = $this->get('/')->assertOk();
+
+        foreach (['id="welcome"', 'welcomeWrap', 'Welcome to your notepad', 'Good morning', 'Good evening', 'dismissWelcome'] as $text) {
+            $response->assertDontSee($text, false);
+        }
+    }
 }

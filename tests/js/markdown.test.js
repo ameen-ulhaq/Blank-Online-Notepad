@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseMarkdown, shouldParseMarkdown, toMarkdown } from '../../resources/js/editor/markdown.js';
 import { schemaExtensions } from '../../resources/js/editor/schema.js';
-import { welcomeDoc } from '../../resources/js/editor/seed.js';
 
 const schema = getSchema(schemaExtensions);
 const doc = (markdown) => ({ type: 'doc', content: parseMarkdown(markdown) });
@@ -105,8 +104,4 @@ test('reads pasted text as Markdown only when that helps', () => {
     assert.ok(!shouldParseMarkdown('just words'));
     assert.ok(!shouldParseMarkdown('- a', '<ul><li>a</li></ul>'));
     assert.ok(!shouldParseMarkdown('- a', '<p data-pm-slice="1 1 []">a</p>'));
-});
-
-test('the welcome note is a valid document', () => {
-    assertValid(welcomeDoc());
 });

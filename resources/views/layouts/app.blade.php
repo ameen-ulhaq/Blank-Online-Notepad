@@ -7,7 +7,7 @@
     @include('partials.pwa')
 
     {{-- Applies saved choices before first paint, so nothing flashes or shifts. --}}
-    <script>try{var d=document.documentElement,t=localStorage.getItem('notepad.theme');if(t)d.dataset.theme=t;if(localStorage.getItem('notepad.view')==='nb')d.dataset.view='nb';if(localStorage.getItem('notepad.welcome')!=='1')d.dataset.welcome=''}catch(e){document.documentElement.dataset.welcome=''}</script>
+    <script>try{var d=document.documentElement,t=localStorage.getItem('notepad.theme');if(t)d.dataset.theme=t;if(localStorage.getItem('notepad.view')==='nb')d.dataset.view='nb'}catch(e){}</script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

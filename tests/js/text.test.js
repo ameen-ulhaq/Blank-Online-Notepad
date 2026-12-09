@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { countWords, docText, formatDate, greeting } from '../../resources/js/text.js';
+import { countWords, docText, formatDate } from '../../resources/js/text.js';
 
 const doc = {
     type: 'doc',
@@ -26,10 +26,4 @@ test("shows a time for today and a date for older notes", () => {
 
     assert.match(formatDate(new Date(2026, 5, 15, 9, 5).getTime(), now), /9.05/);
     assert.match(formatDate(new Date(2026, 4, 2).getTime(), now), /May/);
-});
-
-test('greets by time of day', () => {
-    assert.match(greeting(2), /^Still up\?/);
-    assert.match(greeting(9), /^Good morning\./);
-    assert.match(greeting(20), /^Good evening\./);
 });

@@ -11,11 +11,6 @@
     outline: 0;
 }
 
-/* The card is in the HTML from the start, so showing it never shifts the page. */
-:root:not([data-welcome]) #welcomeWrap {
-    display: none;
-}
-
 /* Note rows use a real button so the list works from the keyboard. */
 .item .open {
     flex: 1;
